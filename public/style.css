@@ -199,6 +199,84 @@ html, body {
   stroke-width: 3px;
 }
 
+/* Ombres de nuages */
+.cloud { animation: cloud-drift linear infinite; }
+.cloud.c1 { animation-duration: 95s; }
+.cloud.c2 { animation-duration: 140s; animation-delay: -50s; }
+.cloud.c3 { animation-duration: 115s; animation-delay: -85s; }
+@keyframes cloud-drift {
+  from { transform: translateX(-420px); }
+  to { transform: translateX(2820px); }
+}
+
+/* Coquillages a collectionner */
+.shell { transition: transform 0.15s; transform-box: fill-box; transform-origin: center; }
+.shell:hover { transform: scale(1.25); filter: brightness(1.15) drop-shadow(0 0 4px #fff); }
+.shell.got { display: none; }
+
+/* Compteur de coquillages */
+#shells-chip {
+  position: fixed;
+  top: 58px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-weight: 600;
+  color: #8a5730;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  user-select: none;
+  transition: transform 0.15s;
+}
+#shells-chip.bump { transform: scale(1.18); }
+
+/* Bouton musique */
+#music-btn {
+  position: fixed;
+  top: 102px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  transition: transform 0.15s;
+}
+#music-btn:hover { transform: scale(1.1); }
+#music-btn.off { opacity: 0.55; filter: grayscale(1); }
+
+/* Economie de la boutique */
+#shell-balance {
+  float: right;
+  font-size: 15px;
+  background: #f7f1df;
+  border: 2px solid #d8cdb8;
+  border-radius: 12px;
+  padding: 2px 10px;
+  color: #8a5730;
+}
+.shop-item { position: relative; flex-direction: column; gap: 1px; }
+.shop-item .price {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8a5730;
+  line-height: 1;
+}
+.shop-item.locked { opacity: 0.85; }
+.shop-item.locked svg { filter: grayscale(0.7) opacity(0.6); }
+.shop-item.owned .price { color: #67c153; }
+.shop-item.deny { animation: deny-shake 0.35s; }
+@keyframes deny-shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  60% { transform: translateX(5px); }
+}
+.shop-hint { font-size: 12px; color: #8a5730; margin-top: 8px; }
+.credit { font-size: 10px; color: #b0a890; margin-top: 6px; }
+
 /* Compteur en ligne */
 #online {
   position: fixed;

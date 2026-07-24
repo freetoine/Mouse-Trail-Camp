@@ -15,6 +15,14 @@
   let myName = localStorage.getItem('cp-name') || '';
   let myHat = localStorage.getItem('cp-hat') || '';
   let myGlasses = localStorage.getItem('cp-glasses') || '';
+  // Collection de coquillages (monnaie de la boutique)
+  const myShells = new Set(JSON.parse(localStorage.getItem('cp-shells') || '[]'));
+  let shellsSpent = +localStorage.getItem('cp-shells-spent') || 0;
+  const owned = JSON.parse(localStorage.getItem('cp-owned') || '{}');
+  if (myHat) owned[myHat] = true;      // les accessoires deja equipes restent acquis
+  if (myGlasses) owned[myGlasses] = true;
+  localStorage.setItem('cp-owned', JSON.stringify(owned));
+  const shellBalance = () => myShells.size - shellsSpent;
 
   // ---------- Caméra (viewBox pilotée) ----------
   const cam = { x: 0, y: 0 };
@@ -294,6 +302,7 @@
   function overUi() {
     const shopP = document.getElementById('shop-panel');
     for (const el of [panel.classList.contains('hidden') ? null : panel, btn,
+                      document.getElementById('music-btn'),
                       shopP.classList.contains('hidden') ? null : shopP]) {
       if (!el) continue;
       const r = el.getBoundingClientRect();
@@ -358,7 +367,10 @@
     sparkle: () => beep(1100, 0.25, 'sine', 0.1, 1600),
     screech: () => beep(900, 0.2, 'sawtooth', 0.07, 1500),
     plop: () => beep(340, 0.12, 'sine', 0.15, 180),
-    click: () => beep(700, 0.08, 'sine', 0.1)
+    click: () => beep(700, 0.08, 'sine', 0.1),
+    shell: () => { beep(780, 0.15, 'sine', 0.14); setTimeout(() => beep(1170, 0.25, 'sine', 0.12), 110); },
+    buy: () => { beep(660, 0.12, 'sine', 0.15); setTimeout(() => beep(990, 0.22, 'sine', 0.14), 120); },
+    deny: () => beep(140, 0.28, 'square', 0.1, 90)
   };
 
   // ---------- Éléments interactifs ----------
@@ -426,6 +438,7 @@
       el.textContent = text;
       el.setAttribute('font-size', fontSize);
       el.setAttribute('text-anchor', 'middle');
+      if (opts && opts.fill) el.setAttribute('fill', opts.fill);
     } else {
       el = document.createElementNS(SVG_NS, 'circle');
       el.setAttribute('r', r);
@@ -446,7 +459,7 @@
       if (text) { el.setAttribute('x', px); el.setAttribute('y', py); }
       else {
         el.setAttribute('cx', px); el.setAttribute('cy', py);
-        if (ring) el.setAttribute('r', r + (rTo - r) * k);
+        if (rTo) el.setAttribute('r', r + (rTo - r) * k);
       }
       el.setAttribute('opacity', 1 - k);
       if (k < 1) requestAnimationFrame(anim);
@@ -713,8 +726,9 @@
       });
     }
     for (let i = 0; i < 5; i++) {
-      particle(x, y, { text: '✦', fontSize: 20 + Math.random() * 14, vx: Math.random() * 90 - 45, vy: Math.random() * 90 - 45, dur: 1100 });
+      particle(x, y, { text: '✦', fontSize: 20 + Math.random() * 14, fill: '#fff3c4', vx: Math.random() * 90 - 45, vy: Math.random() * 90 - 45, dur: 1100 });
     }
+    particle(x, y, { ring: true, r: 12, rTo: 100, vy: 0, dur: 750, stroke: color });
   }
 
   // Puits : plouf + gouttes
@@ -921,13 +935,60 @@
     sendHello();
   });
 
-  // ---------- Boutique ----------
+  // ---------- Coquillages ----------
+  const shellsChip = document.getElementById('shells-chip');
+  const shellEls = document.querySelectorAll('.shell');
+  const SHELL_TOTAL = shellEls.length;
+  function updateShellsUI() {
+    shellsChip.textContent = `🐚 ${myShells.size}/${SHELL_TOTAL}`;
+    const bal = document.getElementById('shell-balance');
+    if (bal) bal.textContent = '🐚 ' + shellBalance();
+  }
+  shellEls.forEach((sEl) => {
+    const sid = sEl.dataset.sid;
+    if (myShells.has(sid)) sEl.classList.add('got');
+    sEl.addEventListener('pointerdown', () => {
+      if (myShells.has(sid)) return;
+      myShells.add(sid);
+      localStorage.setItem('cp-shells', JSON.stringify([...myShells]));
+      sEl.classList.add('got');
+      sfx.shell();
+      const m = /translate\((-?\d+)[ ,]+(-?\d+)\)/.exec(sEl.getAttribute('transform'));
+      if (m) {
+        const sx = +m[1], sy = +m[2];
+        for (let i = 0; i < 8; i++) {
+          particle(sx, sy - 4, {
+            text: '✦', fontSize: 12 + Math.random() * 10, fill: '#fff3c4',
+            vx: Math.random() * 90 - 45, vy: -(20 + Math.random() * 50), dur: 900
+          });
+        }
+        particle(sx, sy - 24, { text: '🐚', fontSize: 22, vy: -55, dur: 1100 });
+      }
+      retrigger(shellsChip, 'bump', 200);
+      updateShellsUI();
+      refreshShopSelection();
+    });
+  });
+
+  // ---------- Boutique (payante en coquillages) ----------
   const shopPanel = document.getElementById('shop-panel');
+  const PRICES = { cap: 2, sun: 2, star: 3, party: 4, crown: 6 };
   function refreshShopSelection() {
+    updateShellsUI();
     document.querySelectorAll('.shop-row').forEach((row) => {
       const current = row.dataset.slot === 'hat' ? myHat : myGlasses;
-      row.querySelectorAll('.shop-item').forEach(b =>
-        b.classList.toggle('selected', b.dataset.val === current));
+      row.querySelectorAll('.shop-item').forEach((b) => {
+        const val = b.dataset.val;
+        b.classList.toggle('selected', val === current);
+        if (val) {
+          const isOwned = !!owned[val];
+          b.classList.toggle('locked', !isOwned);
+          b.classList.toggle('owned', isOwned);
+          let p = b.querySelector('.price');
+          if (!p) { p = document.createElement('span'); p.className = 'price'; b.appendChild(p); }
+          p.textContent = isOwned ? '✓' : `${PRICES[val]} 🐚`;
+        }
+      });
     });
   }
   document.getElementById('shop').addEventListener('pointerdown', (e) => {
@@ -938,11 +999,27 @@
   document.querySelectorAll('.shop-row').forEach((row) => {
     row.querySelectorAll('.shop-item').forEach((btnEl) => {
       btnEl.addEventListener('click', () => {
+        const val = btnEl.dataset.val;
+        // Achat si pas encore possede
+        if (val && !owned[val]) {
+          if (shellBalance() >= PRICES[val]) {
+            shellsSpent += PRICES[val];
+            localStorage.setItem('cp-shells-spent', shellsSpent);
+            owned[val] = true;
+            localStorage.setItem('cp-owned', JSON.stringify(owned));
+            sfx.buy();
+          } else {
+            retrigger(btnEl, 'deny', 400);
+            sfx.deny();
+            refreshShopSelection();
+            return;
+          }
+        }
         if (row.dataset.slot === 'hat') {
-          myHat = btnEl.dataset.val;
+          myHat = val;
           localStorage.setItem('cp-hat', myHat);
         } else {
-          myGlasses = btnEl.dataset.val;
+          myGlasses = val;
           localStorage.setItem('cp-glasses', myGlasses);
         }
         setCursorAcc(me.el, myHat, myGlasses);
@@ -952,6 +1029,50 @@
       });
     });
   });
+
+  // ---------- Musique d'ambiance ----------
+  const bgm = document.getElementById('bgm');
+  const musicBtn = document.getElementById('music-btn');
+  bgm.volume = 0.3;
+  let musicOn = localStorage.getItem('cp-music') !== '0';
+  function renderMusicBtn() {
+    musicBtn.textContent = musicOn ? '🎵' : '🔇';
+    musicBtn.classList.toggle('off', !musicOn);
+  }
+  renderMusicBtn();
+  function tryPlayMusic() { if (musicOn && bgm.paused) bgm.play().catch(() => {}); }
+  musicBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    musicOn = !musicOn;
+    localStorage.setItem('cp-music', musicOn ? '1' : '0');
+    renderMusicBtn();
+    if (musicOn) bgm.play().catch(() => {}); else bgm.pause();
+  });
+  window.addEventListener('pointerdown', tryPlayMusic);
+
+  // ---------- Ambiance : fumee, feuilles, reflets ----------
+  setInterval(() => {
+    particle(415 + Math.random() * 8 - 4, 158, {
+      r: 5, rTo: 14, fill: '#d6d2c6',
+      vx: 10 + Math.random() * 8, vy: -(26 + Math.random() * 10), dur: 2800
+    });
+  }, 1700);
+  const LEAF_SPOTS = [[300, 130], [750, 125], [1500, 115], [2100, 95], [95, 700],
+                      [140, 1300], [700, 1520], [1600, 1545], [2340, 900], [2330, 1400]];
+  setInterval(() => {
+    const [lx, ly] = LEAF_SPOTS[Math.floor(Math.random() * LEAF_SPOTS.length)];
+    particle(lx + Math.random() * 80 - 40, ly, {
+      text: '🍃', fontSize: 15,
+      vx: Math.random() * 50 - 25, vy: 55, grav: 20, dur: 2400
+    });
+  }, 2600);
+  const WATER_SPOTS = [[480, 1280, 220, 110], [2150, 790, 85, 65], [505, 520, 22, 240]];
+  setInterval(() => {
+    const [wx, wy, rx, ry] = WATER_SPOTS[Math.floor(Math.random() * WATER_SPOTS.length)];
+    particle(wx + (Math.random() * 2 - 1) * rx, wy + (Math.random() * 2 - 1) * ry, {
+      text: '✦', fontSize: 11 + Math.random() * 8, fill: '#ffffff', vy: -6, dur: 1000
+    });
+  }, 1400);
   document.addEventListener('pointerdown', (e) => {
     if (!shopPanel.classList.contains('hidden') && !shopPanel.contains(e.target) &&
         !document.getElementById('shop').contains(e.target)) {
@@ -973,4 +1094,5 @@
   // État initial
   applyMyColor(myColor);
   updateOnline();
+  updateShellsUI();
 })();

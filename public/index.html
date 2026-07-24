@@ -10,6 +10,11 @@
 
 <svg id="map" viewBox="700 400 1000 640" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <radialGradient id="grad-vignette" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#1d3314" stop-opacity="0"/>
+      <stop offset="78%" stop-color="#1d3314" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1d3314" stop-opacity="0.16"/>
+    </radialGradient>
     <radialGradient id="grad-glow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ffd23e" stop-opacity="0.75"/>
       <stop offset="100%" stop-color="#ffd23e" stop-opacity="0"/>
@@ -1142,8 +1147,8 @@
     <use href="#d-tuft" x="210" y="566"/>
     <use href="#d-tuft" x="300" y="556"/>
     <use href="#d-tick" x="255" y="572"/>
-    <use href="#d-flower" x="185" y="596"/>
-    <use href="#d-tulip" x="330" y="572"/>
+    <use href="#d-flower" x="150" y="535"/>
+    <use href="#d-tulip" x="335" y="528"/>
     <!-- entrée : arche sombre au sud-est -->
     <g stroke="#5a4048" stroke-width="3.5" stroke-linejoin="round">
       <path d="M310 806 L314 784 L342 778 L346 796 Z" fill="#a5808a"/>
@@ -1164,7 +1169,7 @@
     <ellipse cx="300" cy="888" rx="9" ry="6" fill="#a5808a" stroke="#5a4048" stroke-width="3"/>
     <ellipse cx="420" cy="852" rx="10" ry="7" fill="#7a5a63" stroke="#5a4048" stroke-width="3"/>
     <path d="M414 848 q6 -3 12 0" stroke="#c99aa4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <use href="#d-mushroom" x="438" y="906"/>
+    <use href="#d-mushroom" x="540" y="1000"/>
     <use href="#d-tuft" x="285" y="928"/>
   </g>
   <!-- chauve-souris (s'envole quand on éclaire la grotte) -->
@@ -2739,12 +2744,12 @@
   <use href="#d-bush" transform="translate(35 152) scale(0.9)"/>
   <use href="#d-oak" x="120" y="140"/>
   <use href="#d-pine" transform="translate(208 122) scale(1.05)"/>
-  <use href="#d-birch" transform="translate(292 152) scale(0.95)"/>
+  <use href="#d-birch" transform="translate(182 118) scale(0.95)"/>
   <use href="#d-oak" x="330" y="110"/>
-  <use href="#d-pine" transform="translate(415 148) scale(1.15)"/>
+  <use href="#d-pine" transform="translate(562 108) scale(1.15)"/>
   <use href="#d-pine" transform="translate(497 128) scale(0.9)"/>
   <use href="#d-oak" x="640" y="150"/>
-  <use href="#d-pine" transform="translate(690 158) scale(0.85)"/>
+  <use href="#d-pine" transform="translate(612 116) scale(0.85)"/>
   <use href="#d-oak" x="740" y="130"/>
   <use href="#d-pine" x="800" y="110"/>
   <use href="#d-birch" x="960" y="150"/>
@@ -2775,8 +2780,8 @@
   <use href="#d-birch" transform="translate(48 345) scale(0.85)"/>
   <use href="#d-oak" x="70" y="450"/>
   <use href="#d-mushroom" x="145" y="480"/>
-  <use href="#d-birch" x="150" y="560"/>
-  <use href="#d-oak" x="60" y="600"/>
+  <use href="#d-birch" x="108" y="505"/>
+  <use href="#d-oak" x="42" y="520"/>
   <use href="#d-bush" transform="translate(30 690) scale(0.8)"/>
   <use href="#d-pine" x="45" y="820"/>
   <use href="#d-oak" transform="translate(40 955) scale(0.95)"/>
@@ -2811,33 +2816,33 @@
   <use href="#d-oak" x="2360" y="1400"/>
   <use href="#d-pine" x="2300" y="1480"/>
   <!-- Bosquets sur les îlots d'herbe -->
-  <use href="#d-bush" x="530" y="560"/>
-  <use href="#d-bush" x="420" y="620"/>
-  <use href="#d-lupin" x="430" y="590"/>
-  <use href="#d-lupin" x="452" y="602"/>
+  <use href="#d-bush" x="558" y="668"/>
+  <use href="#d-bush" x="560" y="1044"/>
+  <use href="#d-lupin" x="498" y="536"/>
+  <use href="#d-lupin" x="540" y="672"/>
   <use href="#d-tulip" x="492" y="532"/>
-  <use href="#d-tulip" x="510" y="545"/>
-  <use href="#d-tulip" x="900" y="590"/>
+  <use href="#d-tulip" x="528" y="658"/>
+  <use href="#d-tulip" x="916" y="656"/>
   <use href="#d-tulip" x="925" y="600"/>
-  <use href="#d-bush" x="880" y="230"/>
-  <use href="#d-bush" x="1180" y="180"/>
+  <use href="#d-bush" x="962" y="332"/>
+  <use href="#d-bush" x="1128" y="196"/>
   <use href="#d-tuft" x="1140" y="290"/>
   <use href="#d-mushroom" x="1256" y="310"/>
-  <use href="#d-pine" transform="translate(1948 528) scale(0.8)"/>
+  <use href="#d-pine" transform="translate(2245 1012) scale(0.8)"/>
   <use href="#d-bush" transform="translate(1985 255) scale(0.9)"/>
-  <use href="#d-lupin" x="1890" y="660"/>
-  <use href="#d-lupin" x="1912" y="672"/>
-  <use href="#d-mushroom" x="1660" y="702"/>
-  <use href="#d-birch" x="640" y="820"/>
+  <use href="#d-lupin" x="1950" y="762"/>
+  <use href="#d-lupin" x="1966" y="776"/>
+  <use href="#d-mushroom" x="1726" y="766"/>
+  <use href="#d-birch" x="744" y="1096"/>
   <use href="#d-rock" x="880" y="860"/>
-  <use href="#d-oak" x="560" y="900"/>
+  <use href="#d-oak" x="1044" y="862"/>
   <use href="#d-mushroom" x="565" y="920"/>
   <use href="#d-cairn" x="755" y="945"/>
   <use href="#d-rock" x="1030" y="958"/>
   <use href="#d-stump" x="620" y="1000"/>
   <use href="#d-tuft" x="1040" y="1000"/>
   <use href="#d-mushroom" x="582" y="1028"/>
-  <use href="#d-lupin" x="860" y="1075"/>
+  <use href="#d-lupin" x="922" y="1096"/>
   <use href="#d-mushroom" x="530" y="1075"/>
   <use href="#d-tuft" x="820" y="1080"/>
   <use href="#d-flower" x="1360" y="740"/>
@@ -2850,7 +2855,7 @@
   <use href="#d-heart" x="2185" y="1192"/>
   <use href="#d-bush" transform="translate(1668 1206) scale(0.95)"/>
   <use href="#d-bush" x="1420" y="1240"/>
-  <use href="#d-mushroom" x="1178" y="1282"/>
+  <use href="#d-mushroom" x="1140" y="1378"/>
   <use href="#d-tick" x="1300" y="1290"/>
   <use href="#d-heart" x="1782" y="1356"/>
   <use href="#d-stump" x="1155" y="1372"/>
@@ -2976,15 +2981,55 @@
     </g>
   </g>
 
+  <!-- Coquillages a collectionner (monnaie de la boutique) -->
+  <g id="shells-layer">
+    <g class="shell clickable" data-sid="s1" transform="translate(760,395)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s2" transform="translate(1120,545)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s3" transform="translate(985,835)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s4" transform="translate(700,1185)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s5" transform="translate(395,1240)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s6" transform="translate(245,1465)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s7" transform="translate(1060,1445)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s8" transform="translate(1312,1158)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s9" transform="translate(1665,1305)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s10" transform="translate(1908,1348)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s11" transform="translate(2205,1448)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s12" transform="translate(2322,1088)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s13" transform="translate(1978,942)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s14" transform="translate(2330,772)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s15" transform="translate(1838,208)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s16" transform="translate(1442,242)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s17" transform="translate(470,178)"><use href="#d-shell"/></g>
+    <g class="shell clickable" data-sid="s18" transform="translate(2255,402)"><use href="#d-shell"/></g>
+  </g>
+
   <!-- Effets (rempli par le JS) -->
   <g id="fx-layer"></g>
+
+  <!-- Ombres de nuages qui derivent -->
+  <g id="clouds" pointer-events="none" fill="#2f6b28">
+    <ellipse class="cloud c1" cx="0" cy="380" rx="260" ry="110" opacity="0.06"/>
+    <ellipse class="cloud c2" cx="0" cy="900" rx="330" ry="140" opacity="0.05"/>
+    <ellipse class="cloud c3" cx="0" cy="1350" rx="220" ry="95" opacity="0.06"/>
+  </g>
+
+  <!-- Vignette de profondeur -->
+  <rect id="vignette" x="0" y="0" width="2400" height="1600" fill="url(#grad-vignette)" pointer-events="none"/>
 
   <!-- Curseurs des joueurs (rempli par le JS) -->
   <g id="cursor-layer"></g>
 </svg>
 
+<audio id="bgm" loop preload="auto" src="music.mp3"></audio>
+
 <!-- Compteur de joueurs -->
 <div id="online">1 campeur</div>
+
+<!-- Compteur de coquillages -->
+<div id="shells-chip">🐚 0/18</div>
+
+<!-- Bouton musique -->
+<button id="music-btn" title="Musique" aria-label="Musique">🎵</button>
 
 <!-- Aide -->
 <div id="hint">🧭 Approche ton curseur du bord (ou flèches / ZQSD) pour explorer — survole et clique le décor !</div>
@@ -3003,30 +3048,32 @@
 
 <!-- Panneau de la boutique -->
 <div id="shop-panel" class="hidden">
-  <h2>🛒 Boutique du camp</h2>
+  <h2>🛒 Boutique du camp <span id="shell-balance">🐚 0</span></h2>
   <label class="lbl">Chapeau</label>
   <div class="shop-row" data-slot="hat">
     <button class="shop-item" data-val="">✖</button>
-    <button class="shop-item" data-val="cap" title="Casquette">
+    <button class="shop-item" data-val="cap" data-price="2" title="Casquette">
       <svg viewBox="-16 -16 32 26"><path d="M-11 4 Q-11 -10 0 -10 Q11 -10 11 4 Z" fill="#e0483c" stroke="#a83228" stroke-width="2.5"/><path d="M9 2 L20 6 L9 8 Z" fill="#a83228"/></svg>
     </button>
-    <button class="shop-item" data-val="party" title="Chapeau de fête">
+    <button class="shop-item" data-val="party" data-price="4" title="Chapeau de fête">
       <svg viewBox="-14 -20 28 28"><path d="M-10 6 L0 -16 L10 6 Z" fill="#c85cd6" stroke="#9440a8" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6 -3 L7 -8 M-3 -10 L4 -12" stroke="#f7d354" stroke-width="2.5"/><circle cx="0" cy="-16" r="3.5" fill="#f7d354"/></svg>
     </button>
-    <button class="shop-item" data-val="crown" title="Couronne">
+    <button class="shop-item" data-val="crown" data-price="6" title="Couronne">
       <svg viewBox="-16 -14 32 24"><path d="M-12 8 L-12 -6 L-6 0 L0 -10 L6 0 L12 -6 L12 8 Z" fill="#f2b632" stroke="#c78d1e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="3" r="2.5" fill="#e0483c"/></svg>
     </button>
   </div>
   <label class="lbl">Lunettes</label>
   <div class="shop-row" data-slot="glasses">
     <button class="shop-item" data-val="">✖</button>
-    <button class="shop-item" data-val="sun" title="Lunettes de soleil">
+    <button class="shop-item" data-val="sun" data-price="2" title="Lunettes de soleil">
       <svg viewBox="-18 -10 36 20"><circle cx="-8" cy="0" r="7" fill="#3b3b3b" stroke="#1e1e1e" stroke-width="2.5"/><circle cx="8" cy="0" r="7" fill="#3b3b3b" stroke="#1e1e1e" stroke-width="2.5"/><line x1="-1.5" y1="-1" x2="1.5" y2="-1" stroke="#1e1e1e" stroke-width="2.5"/></svg>
     </button>
-    <button class="shop-item" data-val="star" title="Lunettes étoiles">
+    <button class="shop-item" data-val="star" data-price="3" title="Lunettes étoiles">
       <svg viewBox="-18 -10 36 20"><path d="M-8 -7 l2.2 4.4 4.8 0.7 -3.5 3.4 0.8 4.8 -4.3 -2.3 -4.3 2.3 0.8 -4.8 -3.5 -3.4 4.8 -0.7 Z" fill="#f2b632" stroke="#c78d1e" stroke-width="2"/><path d="M8 -7 l2.2 4.4 4.8 0.7 -3.5 3.4 0.8 4.8 -4.3 -2.3 -4.3 2.3 0.8 -4.8 -3.5 -3.4 4.8 -0.7 Z" fill="#f2b632" stroke="#c78d1e" stroke-width="2"/></svg>
     </button>
   </div>
+  <p class="shop-hint">Trouve des coquillages 🐚 cachés dans le camp pour acheter !</p>
+  <p class="credit">Musique : « Woodland Fantasy » — Matthew Pablo (CC-BY 3.0)</p>
 </div>
 
 <!-- Panneau de paramètres -->
