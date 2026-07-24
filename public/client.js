@@ -488,46 +488,28 @@
     big: document.getElementById('slide-path-big'),
     small: document.getElementById('slide-path-small')
   };
+  // Le toboggan CAPTURE ton curseur : il glisse le long de la pente sous tes yeux,
+  // puis revient en douceur vers ta souris. Les autres joueurs te voient glisser.
   const slideCooldown = { big: 0, small: 0 };
-  function rideSlide(id, color) {
+  const ride = { active: false, path: null, len: 0, t0: 0, dur: 0, backAt: 0, fromX: 0, fromY: 0 };
+  function startRide(id) {
     const pathEl = SLIDE_PATHS[id];
-    if (!pathEl) return;
-    sfx.whee();
-    const len = pathEl.getTotalLength();
-    const ball = document.createElementNS(SVG_NS, 'g');
-    ball.innerHTML = `<circle r="14" fill="${color}" stroke="#fff" stroke-width="3.5"/>
-                      <circle cx="-4" cy="-4" r="4" fill="#fff" opacity="0.7"/>`;
-    fxLayer.appendChild(ball);
-    const t0 = performance.now(), dur = 400 + len * 1.9;
-    (function glide(now) {
-      const k = Math.min(1, (now - t0) / dur);
-      const ease = k * k * (3 - 2 * k) * 0.3 + k * 0.7; // accélère en descendant
-      const p = pathEl.getPointAtLength(ease * len);
-      ball.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ease * 720})`);
-      if (k < 1) requestAnimationFrame(glide);
-      else {
-        ball.remove();
-        sfx.boing();
-        const end = pathEl.getPointAtLength(len);
-        for (let i = 0; i < 5; i++) {
-          particle(end.x + 8, end.y + 6, {
-            r: 3.5, fill: '#e8d5a3',
-            vx: 20 + Math.random() * 40, vy: -(15 + Math.random() * 25), grav: 50,
-            dur: 600
-          });
-        }
-      }
-    })(t0);
-  }
-  function tryRideSlide(id) {
+    if (!pathEl || ride.active) return;
     const now = performance.now();
-    if (now - slideCooldown[id] < 900) return;
+    if (now - slideCooldown[id] < 1500) return;
+    const start = pathEl.getPointAtLength(0);
+    if (Math.hypot(me.x - start.x, me.y - start.y) > 75) return; // il faut etre en HAUT
     slideCooldown[id] = now;
-    rideSlide(id, myColor);
-    wsSend({ t: 'evt', name: 'slide', id, color: myColor });
+    ride.active = true;
+    ride.path = pathEl;
+    ride.len = pathEl.getTotalLength();
+    ride.t0 = now;
+    ride.dur = 550 + ride.len * 2.4;
+    ride.backAt = 0;
+    sfx.whee();
   }
-  document.getElementById('slide-big').addEventListener('pointerenter', () => tryRideSlide('big'));
-  document.getElementById('slide-small').addEventListener('pointerenter', () => tryRideSlide('small'));
+  document.getElementById('slide-big').addEventListener('pointermove', () => startRide('big'));
+  document.getElementById('slide-small').addEventListener('pointermove', () => startRide('small'));
 
   // ---------- Piscine : nage + ballon ----------
   const POOL = { x1: 2055, y1: 705, x2: 2250, y2: 872 };
@@ -769,7 +751,6 @@
       case 'tent': pokeTent(msg.i); break;
       case 'duck': quackDuck(); break;
       case 'seesaw': applySeesaw(msg.side); break;
-      case 'slide': rideSlide(msg.id, msg.color); break;
       case 'ball': {
         const b = BALLS[msg.which] || BALLS.beach;
         b.x = msg.x; b.y = msg.y; b.vx = msg.vx; b.vy = msg.vy;
@@ -841,15 +822,46 @@
 
   // ---------- Boucle d'animation ----------
   function tick() {
+    const now = performance.now();
     panCamera();
-    if (pointer.inside) {
+    if (ride.active) {
+      // ton curseur est pris par le toboggan !
+      const k = Math.min(1, (now - ride.t0) / ride.dur);
+      const ease = k * k * (3 - 2 * k) * 0.3 + k * 0.7; // accelere en descendant
+      const p = ride.path.getPointAtLength(ease * ride.len);
+      me.x = Math.round(p.x); me.y = Math.round(p.y);
+      if (Math.random() < 0.35) {
+        particle(me.x + Math.random() * 14 - 7, me.y + 6, { r: 2.5, fill: '#fff', vy: 14, dur: 350 });
+      }
+      if (k >= 1) {
+        ride.active = false;
+        ride.backAt = now + 220;      // petite pause en bas...
+        ride.fromX = me.x; ride.fromY = me.y;
+        sfx.boing();
+        for (let i = 0; i < 6; i++) {
+          particle(me.x + 8, me.y + 8, {
+            r: 3.5, fill: '#e8d5a3',
+            vx: Math.random() * 70 - 20, vy: -(15 + Math.random() * 30), grav: 55, dur: 600
+          });
+        }
+      }
+    } else if (ride.backAt && pointer.inside) {
+      // ...puis retour en douceur vers la souris
+      const rk = (now - ride.backAt) / 280;
+      const w = toWorld(pointer.x, pointer.y);
+      if (rk >= 1) { ride.backAt = 0; me.x = w.x; me.y = w.y; }
+      else if (rk > 0) {
+        const e = rk * rk * (3 - 2 * rk);
+        me.x = Math.round(ride.fromX + (w.x - ride.fromX) * e);
+        me.y = Math.round(ride.fromY + (w.y - ride.fromY) * e);
+      }
+    } else if (pointer.inside) {
       const w = toWorld(pointer.x, pointer.y);
       me.x = w.x; me.y = w.y;
     } else {
       me.x = -100; me.y = -100;
     }
     me.el.setAttribute('transform', `translate(${me.x} ${me.y})`);
-    const now = performance.now();
     if (now - lastSent.at > 45 && (me.x !== lastSent.x || me.y !== lastSent.y)) {
       lastSent = { x: me.x, y: me.y, at: now };
       wsSend({ t: 'move', x: me.x, y: me.y });
