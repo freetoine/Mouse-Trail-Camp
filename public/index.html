@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Camp des Curseurs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg id="map" viewBox="700 400 1000 640" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="grad-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd23e" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffd23e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="grad-crystal-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7fdcff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#7fdcff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="grad-water" cx="45%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#c7ecf6"/>
+      <stop offset="70%" stop-color="#8fd4ea"/>
+      <stop offset="100%" stop-color="#74c3e2"/>
+    </radialGradient>
+    <radialGradient id="grad-pool" cx="45%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#d4f2f8"/>
+      <stop offset="65%" stop-color="#9fdff0"/>
+      <stop offset="100%" stop-color="#7cc7e3"/>
+    </radialGradient>
+    <radialGradient id="grad-lamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000"/>
+      <stop offset="65%" stop-color="#555"/>
+      <stop offset="100%" stop-color="#fff"/>
+    </radialGradient>
+    <linearGradient id="grad-bell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffdd66"/>
+      <stop offset="100%" stop-color="#e8a821"/>
+    </linearGradient>
+    <linearGradient id="grad-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b57a44"/>
+      <stop offset="100%" stop-color="#8a5730"/>
+    </linearGradient>
+    <linearGradient id="grad-roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0862c"/>
+      <stop offset="100%" stop-color="#d9641c"/>
+    </linearGradient>
+    <linearGradient id="grad-flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#f75c1e"/>
+      <stop offset="60%" stop-color="#f7941d"/>
+      <stop offset="100%" stop-color="#f7c31d"/>
+    </linearGradient>
+    <linearGradient id="grad-cliff" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#a5808a"/>
+      <stop offset="100%" stop-color="#7a5a63"/>
+    </linearGradient>
+    <linearGradient id="grad-slide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8fc3ec"/>
+      <stop offset="100%" stop-color="#5591cc"/>
+    </linearGradient>
+
+    <!-- Masque de la grotte : troués par la lumière des curseurs (rempli par le JS) -->
+    <mask id="cave-mask">
+      <rect x="40" y="580" width="500" height="360" fill="#fff"/>
+      <g id="cave-holes"></g>
+    </mask>
+
+    <!-- ===== Végétation & décor réutilisables ===== -->
+    <g id="d-oak">
+      <ellipse cx="0" cy="16" rx="46" ry="12" fill="#2f6b28" opacity="0.22"/>
+      <path d="M-10 14 L-12 -20 Q-28 -26 -24 -38 L-12 -30 L-10 -44 L-3 -30 L10 -40 L8 -26 L5 14 Z"
+            fill="#7d4f2a" stroke="#4a3020" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-44 -36 Q-58 -50 -40 -60 Q-42 -78 -20 -76 Q-14 -94 6 -86 Q26 -94 32 -76 Q54 -72 46 -54 Q60 -42 44 -32 Q46 -16 26 -18 Q16 -6 0 -14 Q-18 -4 -26 -18 Q-46 -18 -44 -36 Z"
+            fill="#5aa844" stroke="#2f6b28" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-24 -60 q10 -8 22 -4 M8 -74 q10 0 16 8" stroke="#79c261" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="-16" cy="-38" r="3" fill="#2f6b28"/>
+      <circle cx="14" cy="-46" r="3" fill="#2f6b28"/>
+      <path d="M22 -32 Q18 -36 22 -40 Q26 -36 22 -32 Z" fill="#2f6b28"/>
+    </g>
+    <g id="d-pine">
+      <ellipse cx="0" cy="14" rx="34" ry="10" fill="#2f6b28" opacity="0.22"/>
+      <path d="M-6 12 L-6 -4 L6 -4 L6 12 Z" fill="#7d4f2a" stroke="#4a3020" stroke-width="4"/>
+      <path d="M-34 -2 L-20 -10 L-28 -12 L-10 -34 L-18 -34 L0 -66 L18 -34 L10 -34 L28 -12 L20 -10 L34 -2 Q0 10 -34 -2 Z"
+            fill="#2d7a3e" stroke="#1d5429" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M-8 -30 q8 6 16 2" stroke="#4c9e57" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="d-birch">
+      <ellipse cx="0" cy="12" rx="40" ry="11" fill="#3f6d2a" opacity="0.3"/>
+      <path d="M-6 10 Q-8 -20 -4 -40 L4 -40 Q8 -20 6 10 Z" fill="#f2efe6" stroke="#4a4a4a" stroke-width="3.5"/>
+      <path d="M-4 -8 L2 -6 M-3 -24 L3 -22 M-2 4 L3 5" stroke="#4a4a4a" stroke-width="2.5"/>
+      <circle cx="-18" cy="-52" r="20" fill="#8fce5a" stroke="#5f9c3a" stroke-width="3.5"/>
+      <circle cx="18" cy="-54" r="18" fill="#9edb6b" stroke="#5f9c3a" stroke-width="3.5"/>
+      <circle cx="0" cy="-70" r="21" fill="#aae47a" stroke="#5f9c3a" stroke-width="3.5"/>
+    </g>
+    <g id="d-bush">
+      <ellipse cx="0" cy="14" rx="38" ry="10" fill="#2f6b28" opacity="0.22"/>
+      <path d="M-36 6 Q-44 -8 -30 -12 Q-30 -26 -14 -24 Q-8 -36 6 -28 Q22 -32 24 -18 Q40 -16 34 -2 Q40 10 22 12 Q8 20 -6 14 Q-26 18 -36 6 Z"
+            fill="#5aa844" stroke="#2f6b28" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M-16 -10 q8 -6 18 -2" stroke="#79c261" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M8 0 Q4 -4 8 -7 Q12 -4 8 0 Z" fill="#2f6b28"/>
+    </g>
+    <g id="d-rock">
+      <ellipse cx="0" cy="10" rx="30" ry="9" fill="#3f6d2a" opacity="0.3"/>
+      <path d="M-26 8 Q-30 -12 -10 -18 Q12 -24 26 -8 Q32 6 14 10 Q-6 14 -26 8 Z" fill="#b8b2a6" stroke="#6e675c" stroke-width="4"/>
+      <path d="M-8 -16 L-2 -4 M8 -18 L12 -8" stroke="#8f887c" stroke-width="2.5"/>
+      <path d="M-18 -8 Q-10 -14 0 -12" stroke="#d6d2c6" stroke-width="3" fill="none"/>
+    </g>
+    <g id="d-stump">
+      <ellipse cx="0" cy="8" rx="24" ry="8" fill="#3f6d2a" opacity="0.3"/>
+      <path d="M-18 6 L-18 -10 Q0 -16 18 -10 L18 6 Q0 12 -18 6 Z" fill="#8a5730" stroke="#4a3020" stroke-width="4"/>
+      <ellipse cx="0" cy="-10" rx="18" ry="8" fill="#c98f55" stroke="#4a3020" stroke-width="3.5"/>
+      <ellipse cx="0" cy="-10" rx="10" ry="4.5" fill="none" stroke="#8a5730" stroke-width="2.5"/>
+      <circle cx="0" cy="-10" r="2" fill="#8a5730"/>
+    </g>
+    <g id="d-mushroom">
+      <ellipse cx="0" cy="6" rx="12" ry="4" fill="#3f6d2a" opacity="0.3"/>
+      <path d="M-5 4 L-4 -4 L4 -4 L5 4 Z" fill="#f2e8d8" stroke="#4a3020" stroke-width="3"/>
+      <path d="M-13 -4 Q-13 -18 0 -18 Q13 -18 13 -4 Z" fill="#e0483c" stroke="#4a3020" stroke-width="3"/>
+      <circle cx="-5" cy="-10" r="2.5" fill="#fff"/>
+      <circle cx="5" cy="-12" r="2" fill="#fff"/>
+    </g>
+    <g id="d-flower">
+      <path d="M0 6 Q-1 -2 0 -8" stroke="#3f8f33" stroke-width="2.5" fill="none"/>
+      <g>
+        <circle cx="0" cy="-13" r="4" fill="#fff" transform="rotate(0 0 -9)"/>
+        <circle cx="0" cy="-13" r="4" fill="#fff" transform="rotate(72 0 -9)"/>
+        <circle cx="0" cy="-13" r="4" fill="#fff" transform="rotate(144 0 -9)"/>
+        <circle cx="0" cy="-13" r="4" fill="#fff" transform="rotate(216 0 -9)"/>
+        <circle cx="0" cy="-13" r="4" fill="#fff" transform="rotate(288 0 -9)"/>
+        <circle cx="0" cy="-9" r="3.5" fill="#f7c31d" stroke="#d9a93c" stroke-width="1.5"/>
+      </g>
+    </g>
+    <g id="d-tulip">
+      <path d="M0 6 Q-2 -6 0 -14" stroke="#3f8f33" stroke-width="2.5" fill="none"/>
+      <path d="M-6 -14 Q-7 -24 0 -24 Q7 -24 6 -14 Q0 -9 -6 -14 Z" fill="#e86ec2" stroke="#b8509c" stroke-width="2"/>
+    </g>
+    <g id="d-tuft">
+      <path d="M-6 0 Q-7 -8 -4 -12 M0 0 Q0 -10 0 -14 M6 0 Q7 -8 4 -12" stroke="#4c9438" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="d-tick">
+      <path d="M-4 0 L0 -7 L4 0" stroke="#4c9438" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="d-heart">
+      <path d="M0 4 Q-8 -2 -5 -7 Q-2 -10 0 -6 Q2 -10 5 -7 Q8 -2 0 4 Z" fill="#4c9438"/>
+    </g>
+    <g id="d-lupin">
+      <path d="M0 6 Q-1 -8 0 -18" stroke="#3f8f33" stroke-width="3" fill="none"/>
+      <g fill="#9b6ee8" stroke="#7a4fc4" stroke-width="1.5">
+        <ellipse cx="0" cy="-34" rx="3" ry="4.5"/>
+        <ellipse cx="-4" cy="-27" rx="3.5" ry="4.5"/><ellipse cx="4" cy="-27" rx="3.5" ry="4.5"/>
+        <ellipse cx="-5" cy="-19" rx="3.5" ry="4.5"/><ellipse cx="5" cy="-19" rx="3.5" ry="4.5"/>
+        <ellipse cx="0" cy="-23" rx="3" ry="4"/>
+      </g>
+      <path d="M-1 0 q-8 -2 -10 -8 q8 0 10 4" fill="#4c9438"/>
+    </g>
+    <g id="d-cairn">
+      <ellipse cx="0" cy="10" rx="26" ry="7" fill="#3f6d2a" opacity="0.3"/>
+      <ellipse cx="0" cy="4" rx="22" ry="9" fill="#b8b2a6" stroke="#6e675c" stroke-width="3.5"/>
+      <ellipse cx="-2" cy="-8" rx="15" ry="7" fill="#c9c3b6" stroke="#6e675c" stroke-width="3.5"/>
+      <ellipse cx="1" cy="-17" rx="9" ry="5.5" fill="#b8b2a6" stroke="#6e675c" stroke-width="3"/>
+      <ellipse cx="-1" cy="-24" rx="5" ry="3.5" fill="#d6d2c6" stroke="#6e675c" stroke-width="2.5"/>
+    </g>
+    <g id="d-shell">
+      <path d="M0 6 L-9 -6 Q0 -14 9 -6 Z" fill="#f2e0d0" stroke="#c9a68e" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M0 5 L0 -10 M-4 4 L-6 -7 M4 4 L6 -7" stroke="#c9a68e" stroke-width="1.8"/>
+    </g>
+    <g id="d-partyhat">
+      <path d="M-8 4 L0 -14 L8 4 Z" fill="#e86ec2" stroke="#b8509c" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M-5 -2 L6 -6" stroke="#f7d354" stroke-width="2"/>
+      <circle cx="0" cy="-14" r="3" fill="#f7d354"/>
+    </g>
+    <g id="d-pebbles">
+      <ellipse cx="-8" cy="0" rx="6" ry="4" fill="#dfc78b" stroke="#c4a86a" stroke-width="2"/>
+      <ellipse cx="6" cy="4" rx="4.5" ry="3" fill="#e8d5a3" stroke="#c4a86a" stroke-width="2"/>
+      <ellipse cx="10" cy="-5" rx="3.5" ry="2.5" fill="#dfc78b" stroke="#c4a86a" stroke-width="2"/>
+    </g>
+    <g id="d-lily">
+      <ellipse cx="0" cy="0" rx="14" ry="9" fill="#55a23e" stroke="#38712a" stroke-width="3"/>
+      <path d="M0 0 L12 -5 L12 5 Z" fill="#4aa3d0"/>
+      <circle cx="-4" cy="-2" r="3" fill="#e86ec2" stroke="#b8509c" stroke-width="1.5"/>
+    </g>
+    <g id="d-stalagmite">
+      <path d="M-10 0 L-4 -26 L0 -8 L5 -32 L10 0 Z" fill="#6e5f4e" stroke="#463b2e" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <!-- ================= SOL ================= -->
+  <rect x="0" y="0" width="2400" height="1600" fill="#86c94e"/>
+  <g opacity="0.55">
+    <ellipse cx="400" cy="300" rx="420" ry="230" fill="#98d65f"/>
+    <ellipse cx="1900" cy="700" rx="420" ry="240" fill="#76b544"/>
+    <ellipse cx="1100" cy="1300" rx="520" ry="240" fill="#98d65f"/>
+    <ellipse cx="2100" cy="1350" rx="380" ry="200" fill="#76b544"/>
+    <ellipse cx="1300" cy="250" rx="360" ry="170" fill="#76b544"/>
+    <ellipse cx="250" cy="1000" rx="300" ry="200" fill="#98d65f"/>
+  </g>
+
+  <!-- ================= PLATEAU + FALAISE (relief) ================= -->
+  <g id="plateau">
+    <path d="M1985 0 Q1955 180 1990 320 Q2030 460 2160 520 Q2280 565 2400 570 L2400 0 Z"
+          fill="#82ca57"/>
+    <path d="M1985 0 Q1955 180 1990 320 Q2030 460 2160 520 Q2280 565 2400 570"
+          fill="none" stroke="#5da03f" stroke-width="10"/>
+    <!-- paroi de falaise -->
+    <path d="M1985 0 Q1955 180 1990 320 Q2030 460 2160 520 Q2280 565 2400 570 L2400 610 Q2260 605 2130 555 Q1990 495 1950 330 Q1920 170 1950 0 Z"
+          fill="url(#grad-cliff)" stroke="#5a4048" stroke-width="6" stroke-linejoin="round"/>
+    <g stroke="#5a4048" stroke-width="3.5" opacity="0.65">
+      <path d="M1968 120 q14 6 28 4"/>
+      <path d="M1972 230 q16 8 30 5"/>
+      <path d="M2005 380 q15 10 30 10"/>
+      <path d="M2085 480 q14 10 28 12"/>
+      <path d="M2210 545 q16 6 32 6"/>
+    </g>
+    <g fill="#c99aa4" opacity="0.8">
+      <ellipse cx="1978" cy="80" rx="7" ry="4"/>
+      <ellipse cx="1990" cy="290" rx="8" ry="4.5"/>
+      <ellipse cx="2050" cy="430" rx="7" ry="4"/>
+      <ellipse cx="2170" cy="525" rx="8" ry="4"/>
+    </g>
+    <!-- éboulis au pied -->
+    <use href="#d-rock" x="1935" y="640" transform="scale(0.9)"/>
+    <use href="#d-rock" x="2240" y="650"/>
+  </g>
+
+  <!-- ================= GRANDE ÉTENDUE DE SABLE ================= -->
+  <path d="M360 340 Q380 260 520 262 Q600 195 700 195 Q800 215 950 225 Q1050 150 1180 155 Q1300 175 1420 195 Q1520 230 1650 195 Q1780 175 1900 130 Q1935 110 1940 230 Q1930 320 1950 400 Q1990 500 2090 560 Q2180 610 2290 620 Q2330 640 2325 780 Q2330 900 2300 1000 Q2290 1150 2300 1260 Q2280 1400 2150 1470 Q2000 1540 1870 1560 Q1600 1600 1400 1560 Q1300 1540 1250 1450 Q1150 1500 1000 1480 Q800 1520 650 1490 Q400 1470 300 1350 Q200 1260 240 1150 Q300 1060 420 980 Q470 930 470 850 Q470 700 470 620 Q420 520 360 340 Z"
+        fill="#ecd9a0" stroke="#d9b97e" stroke-width="8"/>
+
+  <!-- ================= RIVIÈRE ================= -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M560 -20 C 555 160, 535 300, 530 420 C 525 560, 480 700, 460 820 C 445 930, 430 1030, 435 1115"
+          stroke="#5aa7c9" stroke-width="64"/>
+    <path d="M560 -20 C 555 160, 535 300, 530 420 C 525 560, 480 700, 460 820 C 445 930, 430 1030, 435 1115"
+          stroke="#a5dff0" stroke-width="52"/>
+    <path d="M552 120 q6 40 -2 80 M516 560 q-8 44 -14 80 M448 900 q-6 40 -8 76"
+          stroke="#f0fbff" stroke-width="7"/>
+  </g>
+
+  <!-- Décor généré (touffes, fleurs...) : rempli par le JS -->
+  <g id="decor-layer"></g>
+
+  <!-- ================= CHEMINS (traces dans le sable) ================= -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <g stroke="#d9b97e" stroke-width="102">
+      <path d="M420 420 Q700 340 1000 330 Q1400 320 1690 560"/>
+      <path d="M1000 330 Q1010 620 980 900 Q950 1060 700 1140"/>
+      <path d="M980 900 Q1100 1080 1230 1230 Q1500 1330 1900 1290"/>
+      <path d="M1690 560 Q1750 800 1900 1000 Q1990 1100 2090 1120"/>
+      <path d="M560 520 Q700 470 840 520 Q880 620 760 660 Q600 680 560 600 Q540 550 560 520"/>
+    </g>
+    <g stroke="#ecd9a0" stroke-width="82">
+      <path d="M420 420 Q700 340 1000 330 Q1400 320 1690 560"/>
+      <path d="M1000 330 Q1010 620 980 900 Q950 1060 700 1140"/>
+      <path d="M980 900 Q1100 1080 1230 1230 Q1500 1330 1900 1290"/>
+      <path d="M1690 560 Q1750 800 1900 1000 Q1990 1100 2090 1120"/>
+      <path d="M560 520 Q700 470 840 520 Q880 620 760 660 Q600 680 560 600 Q540 550 560 520"/>
+    </g>
+  </g>
+  <use href="#d-pebbles" x="760" y="380"/>
+  <use href="#d-pebbles" x="1250" y="335" transform="rotate(40 1250 335)"/>
+  <use href="#d-pebbles" x="1000" y="700"/>
+  <use href="#d-pebbles" x="1120" y="1120"/>
+  <use href="#d-pebbles" x="1620" y="1300"/>
+  <use href="#d-pebbles" x="1760" y="820" transform="rotate(70 1760 820)"/>
+  <use href="#d-pebbles" x="860" y="1060"/>
+
+  <!-- Terrasses de relief décoratives -->
+  <g stroke-linecap="round" fill="none">
+    <path d="M600 1010 q130 -30 260 0" stroke="#5da03f" stroke-width="9"/>
+    <path d="M600 1018 q130 -30 260 0" stroke="#3f6d2a" stroke-width="5" opacity="0.5"/>
+    <path d="M1420 1120 q100 -22 200 0" stroke="#5da03f" stroke-width="8"/>
+    <path d="M1420 1127 q100 -22 200 0" stroke="#3f6d2a" stroke-width="4.5" opacity="0.5"/>
+  </g>
+
+  <!-- ================= LAC ================= -->
+  <g id="lake" transform="translate(480,1280)">
+    <path d="M-290 -40 Q-320 -140 -180 -170 Q-40 -200 120 -150 Q290 -100 270 30 Q250 150 60 170 Q-140 190 -240 110 Q-310 50 -290 -40 Z"
+          fill="#e8d5a3" stroke="#d9b97e" stroke-width="8"/>
+    <path d="M-270 -40 Q-295 -128 -172 -152 Q-40 -180 112 -132 Q268 -88 250 26 Q232 134 56 152 Q-130 170 -222 100 Q-288 46 -270 -40 Z"
+          fill="url(#grad-water)" stroke="#5aa7c9" stroke-width="6"/>
+    <g class="ripples" stroke="#f0fbff" stroke-width="5" fill="none" stroke-linecap="round">
+      <path d="M-150 -60 q28 -12 56 0"/>
+      <path d="M40 -90 q26 -11 52 0"/>
+      <path d="M90 60 q26 -11 52 0"/>
+      <path d="M-120 80 q24 -10 48 0"/>
+    </g>
+    <use href="#d-lily" x="-190" y="20"/>
+    <use href="#d-lily" x="150" y="-40" transform="rotate(30 150 -40)"/>
+    <use href="#d-lily" x="30" y="110"/>
+    <!-- Ponton -->
+    <g transform="translate(180,-105) rotate(24)">
+      <rect x="-30" y="-8" width="150" height="62" rx="8" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="5"/>
+      <g stroke="#6e4325" stroke-width="3">
+        <line x1="0" y1="-6" x2="0" y2="52"/><line x1="28" y1="-6" x2="28" y2="52"/>
+        <line x1="56" y1="-6" x2="56" y2="52"/><line x1="84" y1="-6" x2="84" y2="52"/>
+      </g>
+      <circle cx="-18" cy="0" r="6" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+      <circle cx="-18" cy="44" r="6" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+    </g>
+    <!-- Cascade rocheuse sur la rive nord -->
+    <g class="falls" transform="translate(-50,-158)">
+      <path d="M-70 -30 Q-70 -60 -30 -66 Q10 -72 40 -56 Q66 -44 60 -18 Q40 -4 0 -6 Q-50 -6 -70 -30 Z"
+            fill="#a5dff0" stroke="#5aa7c9" stroke-width="5"/>
+      <g fill="#c99aa4" stroke="#5a4048" stroke-width="4.5" stroke-linejoin="round">
+        <path d="M-84 -20 L-92 -52 L-64 -70 L-38 -58 L-44 -28 L-66 -16 Z"/>
+        <path d="M-44 -58 L-34 -88 L4 -92 L28 -72 L18 -50 L-14 -46 Z"/>
+        <path d="M28 -72 L52 -84 L82 -66 L78 -34 L52 -24 L38 -44 Z"/>
+        <path d="M52 -24 L78 -30 L96 -8 L84 14 L58 12 L48 -6 Z"/>
+      </g>
+      <path d="M-58 -68 q8 -10 22 -8 M40 -80 q12 -6 24 0" stroke="#5aa844" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="cascade-bed" d="M-4 -8 L-4 46" stroke="#d4f2f8" stroke-width="24" stroke-linecap="round"/>
+      <path class="streak" d="M-10 -10 L-10 48" stroke="#fff" stroke-width="5" stroke-dasharray="9 22" fill="none"/>
+      <path class="streak" d="M3 -10 L3 48" stroke="#fff" stroke-width="4" stroke-dasharray="7 19" fill="none"/>
+      <g class="foam" fill="#fff" opacity="0.9">
+        <circle cx="-18" cy="48" r="8"/><circle cx="-2" cy="54" r="7"/><circle cx="12" cy="48" r="6"/>
+      </g>
+    </g>
+    <!-- Barque -->
+    <g id="rowboat" transform="translate(-150,-70) rotate(-12)">
+      <path d="M-52 0 Q-40 22 0 22 Q40 22 52 0 Q30 -8 0 -8 Q-30 -8 -52 0 Z" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="4.5"/>
+      <path d="M-38 2 Q0 14 38 2" stroke="#6e4325" stroke-width="3" fill="none"/>
+      <rect x="-24" y="-2" width="10" height="12" rx="3" fill="#c98f55" stroke="#4a3020" stroke-width="3"/>
+      <rect x="14" y="-2" width="10" height="12" rx="3" fill="#c98f55" stroke="#4a3020" stroke-width="3"/>
+      <line x1="30" y1="6" x2="66" y2="-14" stroke="#8a5730" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="70" cy="-17" rx="9" ry="5" fill="#c98f55" stroke="#4a3020" stroke-width="3" transform="rotate(-30 70 -17)"/>
+    </g>
+    <!-- Canard interactif -->
+    <g id="duck" class="clickable">
+      <g id="duck-body">
+        <ellipse cx="0" cy="8" rx="30" ry="8" fill="#1c5a7a" opacity="0.25"/>
+        <path d="M-24 2 Q-28 -18 -6 -20 Q18 -22 24 -6 Q26 2 8 5 L-16 5 Z" fill="#f7d354" stroke="#c78d1e" stroke-width="3.5"/>
+        <path d="M-2 -18 Q10 -16 14 -8 Q6 -4 -2 -8 Z" fill="#e8b83c"/>
+        <circle cx="-20" cy="-24" r="11" fill="#f7d354" stroke="#c78d1e" stroke-width="3.5"/>
+        <circle cx="-24" cy="-27" r="2.2" fill="#333"/>
+        <path d="M-31 -24 q-8 1 -7 5 q5 3 9 -1 Z" fill="#f09a3e" stroke="#c46a1e" stroke-width="2"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ================= GROTTE (colline rocheuse creuse) ================= -->
+  <g id="cave">
+    <!-- intérieur : sol + trésors, révélés par la lumière -->
+    <ellipse cx="270" cy="760" rx="185" ry="125" fill="#2b2118"/>
+    <g id="cave-inside">
+      <ellipse cx="270" cy="760" rx="170" ry="112" fill="#3b2d20"/>
+      <ellipse cx="250" cy="790" rx="90" ry="40" fill="#463628"/>
+      <use href="#d-stalagmite" x="150" y="810"/>
+      <use href="#d-stalagmite" x="380" y="800" transform="scale(0.8)"/>
+      <use href="#d-stalagmite" x="330" y="840"/>
+      <path d="M180 700 q6 18 -2 34 M196 690 q8 14 2 30" stroke="#463628" stroke-width="6" stroke-linecap="round"/>
+      <!-- petites gemmes cachées -->
+      <g class="gem clickable" data-gid="0" transform="translate(195,760)">
+        <path d="M0 -14 L11 -4 L7 10 L-7 10 L-11 -4 Z" fill="#e86ec2" stroke="#b8509c" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M0 -14 L-11 -4 L-4 -4 Z" fill="#f7a8dd"/>
+      </g>
+      <g class="gem clickable" data-gid="1" transform="translate(320,720)">
+        <path d="M0 -12 L10 -3 L6 9 L-6 9 L-10 -3 Z" fill="#67c153" stroke="#38712a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M0 -12 L-10 -3 L-3 -3 Z" fill="#a5e394"/>
+      </g>
+      <g class="gem clickable" data-gid="2" transform="translate(270,830)">
+        <path d="M0 -13 L10 -4 L7 9 L-7 9 L-10 -4 Z" fill="#5fc8ee" stroke="#2a7fae" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M0 -13 L-10 -4 L-3 -4 Z" fill="#aee9ff"/>
+      </g>
+      <!-- arête de poisson (décor rigolo) -->
+      <g transform="translate(230,700) rotate(-14)" stroke="#d6d2c6" stroke-width="3" fill="none">
+        <path d="M-16 0 L14 0 M-4 0 l-5 -8 M-4 0 l-5 8 M4 0 l-5 -8 M4 0 l-5 8"/>
+        <circle cx="18" cy="0" r="4"/>
+      </g>
+    </g>
+    <!-- voile d'obscurité troué par les lampes -->
+    <ellipse id="cave-dark" cx="270" cy="760" rx="180" ry="120" fill="#120d08" opacity="0.94" mask="url(#cave-mask)"/>
+    <!-- épaisseur de muraille (face avant, sous l'anneau) -->
+    <path d="M112 852 Q160 897 270 902 Q340 907 421 882 L423 900 Q342 925 268 920 Q156 915 108 870 Z"
+          fill="#7a5a63" stroke="#5a4048" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M440 700 Q460 780 400 840 L416 852 Q476 788 458 700 Z"
+          fill="#7a5a63" stroke="#5a4048" stroke-width="5" stroke-linejoin="round"/>
+    <!-- parois rocheuses (anneau) -->
+    <path d="M100 780 Q60 690 130 640 Q200 590 300 600 Q410 610 440 700 Q460 780 400 840 Q430 870 420 880 Q340 905 270 900 Q160 895 110 850 Q80 820 100 780 Z
+             M180 760 Q180 690 260 680 Q350 675 370 750 Q380 820 300 845 Q210 860 185 810 Q175 785 180 760 Z"
+          fill="url(#grad-cliff)" stroke="#5a4048" stroke-width="6" stroke-linejoin="round" fill-rule="evenodd"/>
+    <g stroke="#5a4048" stroke-width="3.5" opacity="0.6" fill="none">
+      <path d="M140 680 q20 -16 44 -20"/>
+      <path d="M330 625 q26 8 44 26"/>
+      <path d="M415 760 q-4 26 -18 44"/>
+      <path d="M150 830 q18 14 40 18"/>
+    </g>
+    <g fill="#c99aa4" opacity="0.8">
+      <ellipse cx="170" cy="650" rx="8" ry="5"/>
+      <ellipse cx="390" cy="680" rx="7" ry="4.5"/>
+      <ellipse cx="140" cy="790" rx="7" ry="4"/>
+    </g>
+    <!-- herbe et buisson sur le dessus -->
+    <use href="#d-tuft" x="180" y="620"/>
+    <use href="#d-tuft" x="350" y="615"/>
+    <use href="#d-bush" x="120" y="640" transform="scale(0.7)"/>
+    <!-- entrée : arche sombre au sud-est -->
+    <path d="M310 855 Q300 800 350 790 Q400 785 405 835 Q400 860 370 872 Q330 878 310 855 Z"
+          fill="#120d08" stroke="#5a4048" stroke-width="6"/>
+    <path d="M318 850 Q312 808 352 800" stroke="#463628" stroke-width="4" fill="none"/>
+  </g>
+  <!-- chauve-souris (s'envole quand on éclaire la grotte) -->
+  <g id="bat" opacity="0">
+    <g class="bat-body">
+      <path class="bat-wing-l" d="M-4 0 Q-16 -12 -30 -8 Q-22 -2 -26 6 Q-14 6 -4 2 Z" fill="#3b3244" stroke="#241e2e" stroke-width="2.5"/>
+      <path class="bat-wing-r" d="M4 0 Q16 -12 30 -8 Q22 -2 26 6 Q14 6 4 2 Z" fill="#3b3244" stroke="#241e2e" stroke-width="2.5"/>
+      <ellipse cx="0" cy="0" rx="6" ry="8" fill="#4a4058" stroke="#241e2e" stroke-width="2.5"/>
+      <path d="M-4 -7 l-3 -6 4 2 M4 -7 l3 -6 -4 2" fill="#4a4058" stroke="#241e2e" stroke-width="2"/>
+      <circle cx="-2.5" cy="-2" r="1.4" fill="#ffd23e"/>
+      <circle cx="2.5" cy="-2" r="1.4" fill="#ffd23e"/>
+    </g>
+  </g>
+
+  <!-- ================= CHALET ================= -->
+  <g transform="translate(330,300)">
+    <ellipse cx="0" cy="118" rx="190" ry="30" fill="#3f6d2a" opacity="0.3"/>
+    <rect x="-170" y="60" width="340" height="58" rx="10" fill="#c98f55" stroke="#4a3020" stroke-width="5"/>
+    <g stroke="#8a5730" stroke-width="3">
+      <line x1="-140" y1="62" x2="-140" y2="116"/><line x1="-100" y1="62" x2="-100" y2="116"/>
+      <line x1="-60" y1="62" x2="-60" y2="116"/><line x1="-20" y1="62" x2="-20" y2="116"/>
+      <line x1="20" y1="62" x2="20" y2="116"/><line x1="60" y1="62" x2="60" y2="116"/>
+      <line x1="100" y1="62" x2="100" y2="116"/><line x1="140" y1="62" x2="140" y2="116"/>
+    </g>
+    <rect x="-150" y="-60" width="300" height="124" rx="10" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="6"/>
+    <g stroke="#6e4325" stroke-width="3">
+      <line x1="-148" y1="-30" x2="148" y2="-30"/>
+      <line x1="-148" y1="0" x2="148" y2="0"/>
+      <line x1="-148" y1="30" x2="148" y2="30"/>
+    </g>
+    <rect x="-28" y="-14" width="56" height="78" rx="9" fill="#6e4325" stroke="#4a3020" stroke-width="5"/>
+    <circle cx="14" cy="28" r="4" fill="#f2b632"/>
+    <g>
+      <rect x="-122" y="-26" width="54" height="46" rx="7" fill="#bfe6f5" stroke="#4a3020" stroke-width="5"/>
+      <line x1="-95" y1="-24" x2="-95" y2="18" stroke="#4a3020" stroke-width="3.5"/>
+      <line x1="-120" y1="-3" x2="-70" y2="-3" stroke="#4a3020" stroke-width="3.5"/>
+      <rect x="68" y="-26" width="54" height="46" rx="7" fill="#bfe6f5" stroke="#4a3020" stroke-width="5"/>
+      <line x1="95" y1="-24" x2="95" y2="18" stroke="#4a3020" stroke-width="3.5"/>
+      <line x1="70" y1="-3" x2="120" y2="-3" stroke="#4a3020" stroke-width="3.5"/>
+    </g>
+    <path d="M-172 -58 L0 -150 L172 -58 Q0 -76 -172 -58 Z" fill="url(#grad-roof)" stroke="#a8480e" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-120 -86 Q0 -104 120 -86 M-70 -113 Q0 -124 70 -113" stroke="#a8480e" stroke-width="4" fill="none"/>
+    <rect x="70" y="-136" width="30" height="44" rx="6" fill="#9b9184" stroke="#5c554a" stroke-width="5"/>
+    <ellipse cx="85" cy="-136" rx="15" ry="6" fill="#5c554a"/>
+  </g>
+
+  <!-- ================= POTAGER ================= -->
+  <g transform="translate(650,240)">
+    <ellipse cx="0" cy="76" rx="150" ry="20" fill="#3f6d2a" opacity="0.25"/>
+    <!-- clôture de corde -->
+    <g>
+      <g fill="#c98f55" stroke="#4a3020" stroke-width="3.5">
+        <rect x="-146" y="-52" width="10" height="30" rx="4"/>
+        <rect x="-4" y="-60" width="10" height="30" rx="4"/>
+        <rect x="138" y="-52" width="10" height="30" rx="4"/>
+        <rect x="-146" y="46" width="10" height="30" rx="4"/>
+        <rect x="138" y="46" width="10" height="30" rx="4"/>
+      </g>
+      <path d="M-140 -46 Q-70 -56 2 -54 Q74 -56 142 -46 M-140 52 Q0 44 142 52"
+            stroke="#e8dcc0" stroke-width="3" fill="none"/>
+    </g>
+    <!-- carré de tomates -->
+    <g transform="translate(0,-14)">
+      <rect x="-130" y="-22" width="260" height="46" rx="14" fill="#9b6b3f" stroke="#6e4325" stroke-width="4.5"/>
+      <path d="M-124 -8 L124 -8 M-124 4 L124 4 M-124 16 L124 16" stroke="#7d5533" stroke-width="3"/>
+      <g>
+        <g transform="translate(-90,-2)">
+          <rect x="-3" y="-30" width="6" height="34" rx="3" fill="#e8dcc0" stroke="#b8a888" stroke-width="2"/>
+          <circle cx="-8" cy="-16" r="8" fill="#e0483c" stroke="#a83228" stroke-width="3"/>
+          <circle cx="7" cy="-24" r="7" fill="#e0483c" stroke="#a83228" stroke-width="3"/>
+          <path d="M-8 -24 l3 -5 M7 -31 l2 -4" stroke="#38712a" stroke-width="2.5"/>
+        </g>
+        <g transform="translate(-30,-2)">
+          <rect x="-3" y="-30" width="6" height="34" rx="3" fill="#e8dcc0" stroke="#b8a888" stroke-width="2"/>
+          <circle cx="8" cy="-18" r="8" fill="#e0483c" stroke="#a83228" stroke-width="3"/>
+          <circle cx="-6" cy="-26" r="6.5" fill="#f0862c" stroke="#a8480e" stroke-width="3"/>
+        </g>
+        <g transform="translate(35,-2)">
+          <rect x="-3" y="-30" width="6" height="34" rx="3" fill="#e8dcc0" stroke="#b8a888" stroke-width="2"/>
+          <circle cx="-8" cy="-20" r="7.5" fill="#e0483c" stroke="#a83228" stroke-width="3"/>
+          <circle cx="7" cy="-13" r="6.5" fill="#e0483c" stroke="#a83228" stroke-width="3"/>
+        </g>
+        <g transform="translate(95,-2)">
+          <rect x="-3" y="-30" width="6" height="34" rx="3" fill="#e8dcc0" stroke="#b8a888" stroke-width="2"/>
+          <circle cx="6" cy="-22" r="8" fill="#e0483c" stroke="#a83228" stroke-width="3"/>
+          <path d="M6 -30 l3 -5" stroke="#38712a" stroke-width="2.5"/>
+        </g>
+      </g>
+    </g>
+    <!-- carré de choux -->
+    <g transform="translate(0,52)">
+      <rect x="-130" y="-18" width="260" height="42" rx="14" fill="#9b6b3f" stroke="#6e4325" stroke-width="4.5"/>
+      <path d="M-124 -4 L124 -4 M-124 8 L124 8" stroke="#7d5533" stroke-width="3"/>
+      <g>
+        <g transform="translate(-92,0)">
+          <circle r="14" fill="#67c153" stroke="#38712a" stroke-width="3.5"/>
+          <path d="M-9 -4 Q0 -14 9 -4 M-11 4 Q0 -4 11 4" stroke="#38712a" stroke-width="2.5" fill="none"/>
+        </g>
+        <g transform="translate(-32,2)">
+          <circle r="13" fill="#7ed06a" stroke="#38712a" stroke-width="3.5"/>
+          <path d="M-8 -4 Q0 -12 8 -4" stroke="#38712a" stroke-width="2.5" fill="none"/>
+        </g>
+        <g transform="translate(30,0)">
+          <circle r="14" fill="#67c153" stroke="#38712a" stroke-width="3.5"/>
+          <path d="M-9 -4 Q0 -14 9 -4 M-11 4 Q0 -4 11 4" stroke="#38712a" stroke-width="2.5" fill="none"/>
+        </g>
+        <g transform="translate(92,2)">
+          <circle r="12" fill="#7ed06a" stroke="#38712a" stroke-width="3.5"/>
+          <path d="M-8 -4 Q0 -12 8 -4" stroke="#38712a" stroke-width="2.5" fill="none"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- ================= BOUTIQUE ================= -->
+  <g id="shop" class="clickable" transform="translate(620,840)">
+    <ellipse cx="0" cy="66" rx="110" ry="20" fill="#3f6d2a" opacity="0.3"/>
+    <!-- comptoir -->
+    <rect x="-90" y="6" width="180" height="58" rx="10" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="5"/>
+    <line x1="-90" y1="24" x2="90" y2="24" stroke="#6e4325" stroke-width="3"/>
+    <!-- montants + auvent rayé -->
+    <rect x="-88" y="-64" width="8" height="72" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+    <rect x="80" y="-64" width="8" height="72" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+    <g stroke="#4a3020" stroke-width="4" stroke-linejoin="round">
+      <path d="M-100 -60 L-60 -60 L-60 -42 Q-80 -34 -100 -42 Z" fill="#e0483c"/>
+      <path d="M-60 -60 L-20 -60 L-20 -42 Q-40 -34 -60 -42 Z" fill="#f5f0e6"/>
+      <path d="M-20 -60 L20 -60 L20 -42 Q0 -34 -20 -42 Z" fill="#e0483c"/>
+      <path d="M20 -60 L60 -60 L60 -42 Q40 -34 20 -42 Z" fill="#f5f0e6"/>
+      <path d="M60 -60 L100 -60 L100 -42 Q80 -34 60 -42 Z" fill="#e0483c"/>
+    </g>
+    <!-- articles en vitrine -->
+    <g transform="translate(-52,-8)">
+      <path d="M-12 4 Q-12 -10 0 -10 Q12 -10 12 4 Z" fill="#e0483c" stroke="#a83228" stroke-width="3"/>
+      <path d="M10 2 L22 6 L10 8 Z" fill="#a83228"/>
+    </g>
+    <g transform="translate(0,-6)">
+      <circle cx="-9" cy="0" r="8" fill="#3b3b3b" stroke="#1e1e1e" stroke-width="2.5"/>
+      <circle cx="9" cy="0" r="8" fill="#3b3b3b" stroke="#1e1e1e" stroke-width="2.5"/>
+      <line x1="-2" y1="0" x2="2" y2="0" stroke="#1e1e1e" stroke-width="3"/>
+    </g>
+    <g transform="translate(52,-10)">
+      <path d="M-12 8 L-12 -2 L-6 4 L0 -8 L6 4 L12 -2 L12 8 Z" fill="#f2b632" stroke="#c78d1e" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+    <!-- enseigne -->
+    <rect x="-58" y="-92" width="116" height="26" rx="9" fill="#f7d354" stroke="#c78d1e" stroke-width="4"/>
+    <text x="0" y="-72" text-anchor="middle" font-family="'Comic Sans MS','Segoe UI',cursive" font-size="19"
+          font-weight="bold" fill="#4a3020">BOUTIQUE</text>
+  </g>
+
+  <!-- ================= FONTAINE POISSON ================= -->
+  <g id="fountain" class="clickable" transform="translate(840,1020)">
+    <ellipse cx="0" cy="30" rx="72" ry="16" fill="#3f6d2a" opacity="0.3"/>
+    <ellipse cx="0" cy="22" rx="62" ry="20" fill="#b8b2a6" stroke="#6e675c" stroke-width="5"/>
+    <ellipse cx="0" cy="16" rx="50" ry="14" fill="#9fdff0" stroke="#5aa7c9" stroke-width="4"/>
+    <path d="M-16 14 L-12 -8 L12 -8 L16 14 Z" fill="#b8b2a6" stroke="#6e675c" stroke-width="4"/>
+    <ellipse cx="0" cy="-10" rx="26" ry="8" fill="#c9c3b6" stroke="#6e675c" stroke-width="4"/>
+    <ellipse cx="0" cy="-12" rx="18" ry="5" fill="#9fdff0" stroke="#5aa7c9" stroke-width="3"/>
+    <path class="fountain-ripple" d="M-26 14 q14 -6 28 0" stroke="#f0fbff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <!-- poisson cracheur -->
+    <g transform="translate(-6,-34)">
+      <path d="M-20 10 Q-30 -6 -14 -16 Q4 -26 16 -12 Q24 -2 12 8 Q-4 18 -20 10 Z"
+            fill="#4d8fd1" stroke="#2a5f96" stroke-width="4"/>
+      <path d="M-20 10 Q-34 6 -36 18 Q-26 20 -18 14 Z" fill="#4d8fd1" stroke="#2a5f96" stroke-width="3.5"/>
+      <path d="M-6 -18 Q-2 -28 6 -24 Q4 -16 -2 -14 Z" fill="#4d8fd1" stroke="#2a5f96" stroke-width="3"/>
+      <circle cx="8" cy="-6" r="2.6" fill="#123"/>
+      <path d="M16 -2 q6 2 6 6" stroke="#2a5f96" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <path id="fountain-jet" d="M14 -32 Q20 -12 10 8" stroke="#c8ecfa" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- ================= SCÈNE DJ ================= -->
+  <g id="dj" class="clickable" transform="translate(1510,1140)">
+    <ellipse cx="0" cy="52" rx="150" ry="30" fill="#3f6d2a" opacity="0.3"/>
+    <!-- plancher rond avec jupe avant (relief) -->
+    <ellipse cx="0" cy="38" rx="140" ry="52" fill="#8a5730" stroke="#4a3020" stroke-width="5"/>
+    <path d="M-136 48 L-136 60 M-95 68 L-95 80 M-48 80 L-48 92 M0 84 L0 96 M48 80 L48 92 M95 68 L95 80 M136 48 L136 60"
+          stroke="#6e4325" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="0" cy="22" rx="140" ry="52" fill="#c98f55" stroke="#4a3020" stroke-width="5"/>
+    <path d="M-132 12 Q0 -6 132 12 M-138 22 L138 22 M-120 38 Q0 54 120 38" stroke="#8a5730" stroke-width="3" fill="none"/>
+    <!-- sono -->
+    <g stroke="#1e1e1e" stroke-width="4">
+      <rect x="-96" y="-40" width="40" height="52" rx="7" fill="#2e2e2e"/>
+      <circle cx="-76" cy="-22" r="10" fill="#1e1e1e" stroke="#f0862c" stroke-width="3.5"/>
+      <circle cx="-76" cy="-2" r="5" fill="#1e1e1e" stroke="#8f887c" stroke-width="2.5"/>
+      <rect x="56" y="-40" width="40" height="52" rx="7" fill="#2e2e2e"/>
+      <circle cx="76" cy="-22" r="10" fill="#1e1e1e" stroke="#f0862c" stroke-width="3.5"/>
+      <circle cx="76" cy="-2" r="5" fill="#1e1e1e" stroke="#8f887c" stroke-width="2.5"/>
+      <rect x="-42" y="-30" width="84" height="34" rx="8" fill="#2e2e2e"/>
+    </g>
+    <circle cx="-24" cy="-13" r="9" fill="#1e1e1e" stroke="#8f887c" stroke-width="3"/>
+    <circle cx="24" cy="-13" r="9" fill="#1e1e1e" stroke="#8f887c" stroke-width="3"/>
+    <g fill="#f7c31d"><rect x="-8" y="-24" width="4" height="5"/><rect x="-1" y="-24" width="4" height="5"/><rect x="6" y="-24" width="4" height="5"/></g>
+    <!-- poteaux + guirlandes -->
+    <rect x="-150" y="-60" width="8" height="80" rx="4" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+    <rect x="142" y="-60" width="8" height="80" rx="4" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+    <path d="M-146 -54 Q-40 -20 146 -54" stroke="#4a3020" stroke-width="2.5" fill="none"/>
+    <g class="dj-bulbs" fill="#f7d354">
+      <circle cx="-110" cy="-44" r="4"/><circle cx="-70" cy="-36" r="4"/><circle cx="-30" cy="-31" r="4"/>
+      <circle cx="10" cy="-30" r="4"/><circle cx="50" cy="-33" r="4"/><circle cx="90" cy="-39" r="4"/>
+      <circle cx="125" cy="-48" r="4"/>
+    </g>
+    <!-- projecteurs (visibles en mode fête) -->
+    <g class="dj-spots" opacity="0">
+      <path d="M-80 -34 L-130 -110 L-60 -90 Z" fill="#c85cd6" opacity="0.5"/>
+      <path d="M80 -34 L130 -110 L60 -90 Z" fill="#5fc8ee" opacity="0.5"/>
+    </g>
+  </g>
+
+  <!-- ================= TERRAIN DE FOOT ================= -->
+  <g id="soccer-field">
+    <rect x="1380" y="1370" width="420" height="190" rx="16" fill="#7ec852" stroke="#5da03f" stroke-width="5"/>
+    <g stroke="#f5f0e6" stroke-width="4" fill="none">
+      <rect x="1394" y="1382" width="392" height="166" rx="8"/>
+      <line x1="1590" y1="1382" x2="1590" y2="1548"/>
+      <circle cx="1590" cy="1465" r="34"/>
+      <rect x="1394" y="1425" width="36" height="80"/>
+      <rect x="1750" y="1425" width="36" height="80"/>
+    </g>
+    <!-- buts -->
+    <g stroke="#f5f0e6" stroke-width="5" fill="none">
+      <path d="M1384 1432 L1372 1428 L1372 1498 L1384 1502"/>
+      <path d="M1796 1432 L1808 1428 L1808 1498 L1796 1502"/>
+    </g>
+    <!-- fanions de coin -->
+    <g>
+      <line x1="1394" y1="1382" x2="1394" y2="1362" stroke="#8a5730" stroke-width="3.5"/>
+      <path d="M1394 1362 l14 4 -14 5 Z" fill="#e0483c"/>
+      <line x1="1786" y1="1382" x2="1786" y2="1362" stroke="#8a5730" stroke-width="3.5"/>
+      <path d="M1786 1362 l14 4 -14 5 Z" fill="#e0483c"/>
+    </g>
+    <!-- gradins en escalier -->
+    <g transform="translate(1272,1465)">
+      <ellipse cx="0" cy="68" rx="66" ry="12" fill="#3f6d2a" opacity="0.25"/>
+      <path d="M-50 62 L-50 44 L-27 44 L-27 24 L-4 24 L-4 4 L19 4 L19 -16 L44 -16 L44 62 Z"
+            fill="#b57a44" stroke="#4a3020" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M-50 44 L-27 44 M-27 24 L-4 24 M-4 4 L19 4 M19 -16 L44 -16"
+            stroke="#c98f55" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-27 44 L-27 62 M-4 24 L-4 62 M19 4 L19 62" stroke="#8a5730" stroke-width="3.5"/>
+      <path d="M44 -16 L44 62" stroke="#8a5730" stroke-width="3.5"/>
+    </g>
+    <!-- ballon de foot (poussable) -->
+    <g id="soccerball" class="clickable">
+      <circle r="16" fill="#f5f0e6" stroke="#3b3b3b" stroke-width="3.5"/>
+      <path d="M0 -6 L6 -1 L4 6 L-4 6 L-6 -1 Z" fill="#3b3b3b"/>
+      <path d="M0 -16 L0 -6 M6 -1 L14 -6 M4 6 L8 14 M-4 6 L-8 14 M-6 -1 L-14 -6" stroke="#3b3b3b" stroke-width="2.5"/>
+    </g>
+  </g>
+
+  <!-- ================= PANNEAUX INDICATEURS ================= -->
+  <g transform="translate(1205,165)">
+    <rect x="-4" y="-6" width="8" height="40" rx="4" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+    <path d="M0 -46 Q-26 -46 -26 -22 Q-26 -2 0 -2 Q26 -2 26 -26 Q26 -46 0 -46 Z" fill="#f0862c" stroke="#a8480e" stroke-width="4"/>
+    <path d="M-12 -18 L12 -18 M-9 -18 L-9 -30 M9 -18 L9 -26" stroke="#4a3020" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(1548,404)">
+    <rect x="-4" y="-6" width="8" height="40" rx="4" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+    <path d="M0 -46 Q-26 -46 -26 -22 Q-26 -2 0 -2 Q26 -2 26 -26 Q26 -46 0 -46 Z" fill="#f0862c" stroke="#a8480e" stroke-width="4"/>
+    <path d="M-12 -12 L0 -34 L12 -12 Z" fill="none" stroke="#4a3020" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M-3 -12 L0 -20 L3 -12" fill="none" stroke="#4a3020" stroke-width="3"/>
+  </g>
+  <g transform="translate(2330,975)">
+    <rect x="-4" y="-6" width="8" height="40" rx="4" fill="#8a5730" stroke="#4a3020" stroke-width="3"/>
+    <path d="M0 -46 Q-26 -46 -26 -22 Q-26 -2 0 -2 Q26 -2 26 -26 Q26 -46 0 -46 Z" fill="#f0862c" stroke="#a8480e" stroke-width="4"/>
+    <circle cx="0" cy="-24" r="11" fill="none" stroke="#4a3020" stroke-width="3.5"/>
+    <circle cx="0" cy="-24" r="4" fill="#4a3020"/>
+  </g>
+
+  <!-- ================= ÎLOTS D'HERBE (avec ombre portée) ================= -->
+  <g id="islands">
+    <!-- panneau -->
+    <path transform="translate(0,12)" d="M470 560 Q455 505 515 482 Q555 448 630 455 Q695 435 760 452 Q845 442 888 478 Q940 505 932 560 Q942 612 882 638 Q845 668 765 662 Q700 680 638 665 Q550 672 508 640 Q460 618 470 560 Z" fill="#5da03f"/>
+    <path d="M470 560 Q455 505 515 482 Q555 448 630 455 Q695 435 760 452 Q845 442 888 478 Q940 505 932 560 Q942 612 882 638 Q845 668 765 662 Q700 680 638 665 Q550 672 508 640 Q460 618 470 560 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <path d="M500 560 Q495 515 545 495 Q610 465 700 470 Q800 465 855 495 Q905 520 898 562 Q890 610 830 630 Q760 652 690 648 Q590 650 535 620 Q498 598 500 560 Z"
+          fill="#8ed65e" opacity="0.35"/>
+    <!-- camp -->
+    <path transform="translate(0,12)" d="M1552 585 Q1540 505 1608 475 Q1650 432 1730 445 Q1800 425 1855 455 Q1930 460 1950 520 Q1985 570 1958 625 Q1945 690 1870 700 Q1815 730 1745 715 Q1660 725 1615 685 Q1558 655 1552 585 Z" fill="#5da03f"/>
+    <path d="M1552 585 Q1540 505 1608 475 Q1650 432 1730 445 Q1800 425 1855 455 Q1930 460 1950 520 Q1985 570 1958 625 Q1945 690 1870 700 Q1815 730 1745 715 Q1660 725 1615 685 Q1558 655 1552 585 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <!-- aire de jeu -->
+    <path transform="translate(0,12)" d="M1022 268 Q1015 215 1072 198 Q1115 172 1188 180 Q1265 168 1315 195 Q1372 212 1368 262 Q1372 308 1315 328 Q1258 352 1185 345 Q1105 350 1058 322 Q1020 305 1022 268 Z" fill="#5da03f"/>
+    <path d="M1022 268 Q1015 215 1072 198 Q1115 172 1188 180 Q1265 168 1315 195 Q1372 212 1368 262 Q1372 308 1315 328 Q1258 352 1185 345 Q1105 350 1058 322 Q1020 305 1022 268 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <!-- potager -->
+    <path transform="translate(0,12)" d="M540 250 Q535 195 600 180 Q660 155 730 165 Q810 150 870 175 Q930 190 925 250 Q930 300 865 318 Q800 340 725 332 Q630 340 575 310 Q535 292 540 250 Z" fill="#5da03f"/>
+    <path d="M540 250 Q535 195 600 180 Q660 155 730 165 Q810 150 870 175 Q930 190 925 250 Q930 300 865 318 Q800 340 725 332 Q630 340 575 310 Q535 292 540 250 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <!-- boutique + fontaine + cloche -->
+    <path transform="translate(0,12)" d="M540 950 Q530 860 620 830 Q680 795 780 805 Q890 790 960 825 Q1050 845 1055 935 Q1060 1030 980 1065 Q900 1105 790 1095 Q660 1105 590 1055 Q535 1020 540 950 Z" fill="#5da03f"/>
+    <path d="M540 950 Q530 860 620 830 Q680 795 780 805 Q890 790 960 825 Q1050 845 1055 935 Q1060 1030 980 1065 Q900 1105 790 1095 Q660 1105 590 1055 Q535 1020 540 950 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <!-- puits + pique-nique -->
+    <path transform="translate(0,12)" d="M1170 745 Q1160 675 1240 655 Q1310 630 1400 645 Q1500 630 1550 670 Q1600 700 1590 755 Q1595 810 1530 835 Q1450 865 1360 852 Q1260 865 1205 820 Q1165 795 1170 745 Z" fill="#5da03f"/>
+    <path d="M1170 745 Q1160 675 1240 655 Q1310 630 1400 645 Q1500 630 1550 670 Q1600 700 1590 755 Q1595 810 1530 835 Q1450 865 1360 852 Q1260 865 1205 820 Q1165 795 1170 745 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <!-- scène DJ -->
+    <path transform="translate(0,12)" d="M1350 1140 Q1340 1060 1420 1040 Q1480 1010 1560 1025 Q1640 1010 1680 1055 Q1720 1090 1710 1150 Q1715 1210 1650 1235 Q1580 1265 1500 1252 Q1420 1262 1380 1215 Q1345 1190 1350 1140 Z" fill="#5da03f"/>
+    <path d="M1350 1140 Q1340 1060 1420 1040 Q1480 1010 1560 1025 Q1640 1010 1680 1055 Q1720 1090 1710 1150 Q1715 1210 1650 1235 Q1580 1265 1500 1252 Q1420 1262 1380 1215 Q1345 1190 1350 1140 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <!-- cristal -->
+    <path transform="translate(0,12)" d="M1120 1330 Q1115 1275 1175 1260 Q1230 1240 1290 1255 Q1345 1250 1355 1305 Q1365 1355 1310 1380 Q1250 1405 1190 1392 Q1130 1390 1120 1330 Z" fill="#5da03f"/>
+    <path d="M1120 1330 Q1115 1275 1175 1260 Q1230 1240 1290 1255 Q1345 1250 1355 1305 Q1365 1355 1310 1380 Q1250 1405 1190 1392 Q1130 1390 1120 1330 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <!-- terrain de foot -->
+    <path transform="translate(0,12)" d="M1340 1465 Q1330 1370 1430 1350 Q1560 1325 1700 1340 Q1820 1330 1880 1390 Q1915 1440 1895 1500 Q1880 1560 1760 1575 Q1600 1600 1460 1580 Q1360 1570 1340 1465 Z" fill="#5da03f"/>
+    <path d="M1340 1465 Q1330 1370 1430 1350 Q1560 1325 1700 1340 Q1820 1330 1880 1390 Q1915 1440 1895 1500 Q1880 1560 1760 1575 Q1600 1600 1460 1580 Q1360 1570 1340 1465 Z"
+          fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <!-- coffre, feux d'artifice, mât -->
+    <ellipse cx="1950" cy="1440" rx="112" ry="74" fill="#5da03f"/>
+    <ellipse cx="1950" cy="1428" rx="112" ry="74" fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <ellipse cx="2120" cy="1180" rx="96" ry="64" fill="#5da03f"/>
+    <ellipse cx="2120" cy="1168" rx="96" ry="64" fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+    <ellipse cx="1560" cy="962" rx="72" ry="50" fill="#5da03f"/>
+    <ellipse cx="1560" cy="952" rx="72" ry="50" fill="#7ec852" stroke="#5da03f" stroke-width="7"/>
+  </g>
+
+  <!-- ================= PONTS EN BOIS ================= -->
+  <g transform="translate(530,408) rotate(-8)">
+    <ellipse cx="0" cy="36" rx="70" ry="11" fill="#3f6d2a" opacity="0.25"/>
+    <!-- face avant avec arche -->
+    <path d="M-62 30 L-62 4 Q-32 -20 0 -20 Q32 -20 62 4 L62 30 L44 30 L44 14 Q24 -2 0 -2 Q-24 -2 -44 14 L-44 30 Z"
+          fill="#8a5730" stroke="#4a3020" stroke-width="5" stroke-linejoin="round"/>
+    <!-- tablier en planches -->
+    <path d="M-62 4 Q-32 -20 0 -20 Q32 -20 62 4 L62 -6 Q32 -30 0 -30 Q-32 -30 -62 -6 Z"
+          fill="#c98f55" stroke="#4a3020" stroke-width="5"/>
+    <path d="M-42 -12 L-42 -2 M-21 -19 L-21 -9 M0 -22 L0 -12 M21 -19 L21 -9 M42 -12 L42 -2"
+          stroke="#8a5730" stroke-width="3.5"/>
+    <!-- poteaux à boule -->
+    <g fill="#b57a44" stroke="#4a3020" stroke-width="4">
+      <rect x="-70" y="-28" width="11" height="34" rx="5"/>
+      <rect x="59" y="-28" width="11" height="34" rx="5"/>
+    </g>
+    <circle cx="-64" cy="-32" r="6" fill="#c98f55" stroke="#4a3020" stroke-width="3.5"/>
+    <circle cx="64" cy="-32" r="6" fill="#c98f55" stroke="#4a3020" stroke-width="3.5"/>
+  </g>
+  <g transform="translate(452,950) rotate(-4) scale(0.82)">
+    <ellipse cx="0" cy="36" rx="70" ry="11" fill="#3f6d2a" opacity="0.25"/>
+    <path d="M-62 30 L-62 4 Q-32 -20 0 -20 Q32 -20 62 4 L62 30 L44 30 L44 14 Q24 -2 0 -2 Q-24 -2 -44 14 L-44 30 Z"
+          fill="#8a5730" stroke="#4a3020" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-62 4 Q-32 -20 0 -20 Q32 -20 62 4 L62 -6 Q32 -30 0 -30 Q-32 -30 -62 -6 Z"
+          fill="#c98f55" stroke="#4a3020" stroke-width="5"/>
+    <path d="M-42 -12 L-42 -2 M-21 -19 L-21 -9 M0 -22 L0 -12 M21 -19 L21 -9 M42 -12 L42 -2"
+          stroke="#8a5730" stroke-width="3.5"/>
+    <g fill="#b57a44" stroke="#4a3020" stroke-width="4">
+      <rect x="-70" y="-28" width="11" height="34" rx="5"/>
+      <rect x="59" y="-28" width="11" height="34" rx="5"/>
+    </g>
+    <circle cx="-64" cy="-32" r="6" fill="#c98f55" stroke="#4a3020" stroke-width="3.5"/>
+    <circle cx="64" cy="-32" r="6" fill="#c98f55" stroke="#4a3020" stroke-width="3.5"/>
+  </g>
+
+  <!-- ================= ARROSOIR ================= -->
+  <g id="watering" class="clickable" transform="translate(840,290)">
+    <ellipse cx="0" cy="24" rx="38" ry="9" fill="#3f6d2a" opacity="0.3"/>
+    <path d="M-20 20 L-24 -10 Q-24 -16 -18 -16 L14 -16 Q20 -16 20 -10 L16 20 Q0 26 -20 20 Z"
+          fill="#f7d354" stroke="#c78d1e" stroke-width="4.5"/>
+    <path d="M-22 -6 Q-40 -2 -44 10" stroke="#c78d1e" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M18 -8 L38 -22 L44 -14 L24 -2 Z" fill="#f7d354" stroke="#c78d1e" stroke-width="4"/>
+    <circle cx="42" cy="-19" r="7" fill="#f2b632" stroke="#c78d1e" stroke-width="3.5"/>
+    <path d="M-16 -16 Q0 -26 14 -16" stroke="#c78d1e" stroke-width="4" fill="none"/>
+  </g>
+
+  <!-- ================= PANNEAU DU CAMP ================= -->
+  <g transform="translate(700,570)">
+    <ellipse cx="0" cy="74" rx="200" ry="24" fill="#3f6d2a" opacity="0.3"/>
+    <rect x="-160" y="30" width="22" height="46" rx="8" fill="#6e4325" stroke="#4a3020" stroke-width="4"/>
+    <rect x="138" y="30" width="22" height="46" rx="8" fill="#6e4325" stroke="#4a3020" stroke-width="4"/>
+    <rect x="-200" y="-64" width="400" height="104" rx="26" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="7"/>
+    <rect x="-186" y="-52" width="372" height="80" rx="18" fill="none" stroke="#c98f55" stroke-width="3"/>
+    <circle cx="-176" cy="-46" r="4" fill="#4a3020"/><circle cx="176" cy="-46" r="4" fill="#4a3020"/>
+    <circle cx="-176" cy="24" r="4" fill="#4a3020"/><circle cx="176" cy="24" r="4" fill="#4a3020"/>
+    <text x="0" y="-8" text-anchor="middle" font-family="'Comic Sans MS','Segoe UI',cursive" font-size="40"
+          font-weight="bold" fill="#f2a53c" stroke="#4a3020" stroke-width="2">LE CAMP DES</text>
+    <text x="0" y="30" text-anchor="middle" font-family="'Comic Sans MS','Segoe UI',cursive" font-size="40"
+          font-weight="bold" fill="#f2a53c" stroke="#4a3020" stroke-width="2">CURSEURS</text>
+    <g transform="translate(-150,-64) rotate(-14)">
+      <path d="M0 0 L0 22 L4.4 17.6 L7.5 24.4 L10.6 23 L7.5 16 L14 16 Z" fill="#f5e6c8" stroke="#4a3020" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(150,-58) rotate(16)">
+      <path d="M0 0 L0 22 L4.4 17.6 L7.5 24.4 L10.6 23 L7.5 16 L14 16 Z" fill="#f5e6c8" stroke="#4a3020" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- ================= BASCULE (au survol !) ================= -->
+  <g id="seesaw" class="clickable" transform="translate(1090,260)">
+    <ellipse cx="0" cy="36" rx="160" ry="18" fill="#3f6d2a" opacity="0.3"/>
+    <rect x="-160" y="-40" width="320" height="80" fill="transparent"/>
+    <g id="seesaw-plank">
+      <rect x="-150" y="-9" width="300" height="18" rx="9" fill="url(#grad-roof)" stroke="#a8480e" stroke-width="4.5"/>
+      <rect x="-150" y="-25" width="42" height="19" rx="8" fill="#f7d354" stroke="#c78d1e" stroke-width="3.5"/>
+      <rect x="108" y="-25" width="42" height="19" rx="8" fill="#f7d354" stroke="#c78d1e" stroke-width="3.5"/>
+      <rect x="-58" y="-16" width="10" height="14" rx="4" fill="#4a3020"/>
+      <rect x="48" y="-16" width="10" height="14" rx="4" fill="#4a3020"/>
+    </g>
+    <path d="M-26 32 L0 -4 L26 32 Z" fill="#e0483c" stroke="#a83228" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="0" cy="0" r="5" fill="#4a3020"/>
+  </g>
+
+  <!-- ================= PETIT TOBOGGAN (aire de jeu) ================= -->
+  <g id="slide-small" class="clickable">
+    <path id="slide-path-small" d="M1310 218 C 1330 262, 1352 292, 1396 318" fill="none" stroke="none"/>
+    <ellipse cx="1355" cy="330" rx="70" ry="14" fill="#3f6d2a" opacity="0.3"/>
+    <!-- échelle -->
+    <g stroke="#a83228" stroke-width="5" stroke-linecap="round">
+      <line x1="1278" y1="248" x2="1298" y2="206"/>
+      <line x1="1294" y1="252" x2="1314" y2="210"/>
+    </g>
+    <g stroke="#e0483c" stroke-width="4" stroke-linecap="round">
+      <line x1="1283" y1="240" x2="1299" y2="244"/>
+      <line x1="1288" y1="230" x2="1304" y2="234"/>
+      <line x1="1293" y1="220" x2="1309" y2="224"/>
+    </g>
+    <!-- glissière -->
+    <path d="M1310 218 C 1330 262, 1352 292, 1396 318" stroke="#3d6a99" stroke-width="34" fill="none" stroke-linecap="round"/>
+    <path d="M1310 218 C 1330 262, 1352 292, 1396 318" stroke="url(#grad-slide)" stroke-width="24" fill="none" stroke-linecap="round"/>
+    <path d="M1308 214 C 1328 258, 1350 288, 1394 314" stroke="#c3e2f7" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
+    <!-- plateforme -->
+    <rect x="1292" y="196" width="38" height="26" rx="8" fill="#f7d354" stroke="#c78d1e" stroke-width="4"/>
+    <!-- lèvre de sortie -->
+    <path d="M1388 328 q14 2 24 -6" stroke="#3d6a99" stroke-width="8" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- ================= GRAND TOBOGGAN (depuis la falaise !) ================= -->
+  <g id="slide-big" class="clickable">
+    <path id="slide-path-big" d="M2105 448 C 2060 510, 2010 550, 1962 580 S 1908 612, 1892 622" fill="none" stroke="none"/>
+    <ellipse cx="1910" cy="640" rx="80" ry="16" fill="#3f6d2a" opacity="0.3"/>
+    <!-- pieds de soutien -->
+    <g stroke="#7d5533" stroke-width="7" stroke-linecap="round">
+      <line x1="2030" y1="540" x2="2030" y2="590"/>
+      <line x1="1950" y1="588" x2="1950" y2="625"/>
+    </g>
+    <!-- glissière -->
+    <path d="M2105 448 C 2060 510, 2010 550, 1962 580 S 1908 612, 1892 622" stroke="#3d6a99" stroke-width="44" fill="none" stroke-linecap="round"/>
+    <path d="M2105 448 C 2060 510, 2010 550, 1962 580 S 1908 612, 1892 622" stroke="url(#grad-slide)" stroke-width="32" fill="none" stroke-linecap="round"/>
+    <path d="M2102 442 C 2058 504, 2008 544, 1960 574" stroke="#c3e2f7" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.8"/>
+    <!-- plateforme au sommet + rambarde -->
+    <rect x="2088" y="420" width="52" height="32" rx="9" fill="#f7d354" stroke="#c78d1e" stroke-width="4.5"/>
+    <g stroke="#c78d1e" stroke-width="4" stroke-linecap="round">
+      <line x1="2094" y1="420" x2="2094" y2="402"/>
+      <line x1="2114" y1="420" x2="2114" y2="402"/>
+      <line x1="2134" y1="420" x2="2134" y2="402"/>
+      <line x1="2090" y1="402" x2="2138" y2="402"/>
+    </g>
+    <!-- lèvre de sortie + sable -->
+    <path d="M1886 632 q16 4 28 -4" stroke="#3d6a99" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <ellipse cx="1880" cy="650" rx="42" ry="13" fill="#ecd9a0" stroke="#d9b97e" stroke-width="4"/>
+  </g>
+
+  <!-- ================= CAMP : TENTES + FEU ================= -->
+  <g id="tent-0" class="tent clickable" data-tid="0" transform="translate(1650,470)">
+    <g class="tent-body">
+      <ellipse cx="0" cy="46" rx="70" ry="14" fill="#3f6d2a" opacity="0.3"/>
+      <path d="M-64 44 L0 -52 L64 44 Q0 56 -64 44 Z" fill="#f0862c" stroke="#a8480e" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-64 44 L0 -52 L-14 44 Q-40 50 -64 44 Z" fill="#f7a04c"/>
+      <path d="M-22 44 L0 -30 L22 44 Q0 50 -22 44 Z" fill="#6e4325" stroke="#4a3020" stroke-width="4"/>
+      <path d="M0 -30 L16 44 L34 40 L8 -18 Z" fill="#f7a04c" stroke="#a8480e" stroke-width="4"/>
+      <line x1="0" y1="-52" x2="0" y2="-64" stroke="#4a3020" stroke-width="4"/>
+      <circle cx="0" cy="-66" r="4" fill="#f2b632" stroke="#9a6a12" stroke-width="2"/>
+      <path d="M-64 44 L-84 54 M64 44 L84 54" stroke="#e8dcc0" stroke-width="3"/>
+      <path d="M-88 52 l8 6 M80 52 l8 6" stroke="#4a3020" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g id="tent-1" class="tent clickable" data-tid="1" transform="translate(1855,480) scale(0.92)">
+    <g class="tent-body">
+      <ellipse cx="0" cy="46" rx="70" ry="14" fill="#3f6d2a" opacity="0.3"/>
+      <path d="M-64 44 L0 -52 L64 44 Q0 56 -64 44 Z" fill="#4d8fd1" stroke="#2a5f96" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-64 44 L0 -52 L-14 44 Q-40 50 -64 44 Z" fill="#6ea8e0"/>
+      <path d="M-22 44 L0 -30 L22 44 Q0 50 -22 44 Z" fill="#274058" stroke="#1a2c3d" stroke-width="4"/>
+      <line x1="0" y1="-52" x2="0" y2="-64" stroke="#1a2c3d" stroke-width="4"/>
+      <circle cx="0" cy="-66" r="4" fill="#f2b632" stroke="#9a6a12" stroke-width="2"/>
+      <path d="M-64 44 L-84 54 M64 44 L84 54" stroke="#e8dcc0" stroke-width="3"/>
+      <path d="M-88 52 l8 6 M80 52 l8 6" stroke="#1a2c3d" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g id="tent-2" class="tent clickable" data-tid="2" transform="translate(1790,690) scale(0.85)">
+    <g class="tent-body">
+      <ellipse cx="0" cy="46" rx="70" ry="14" fill="#3f6d2a" opacity="0.3"/>
+      <path d="M-64 44 L0 -52 L64 44 Q0 56 -64 44 Z" fill="#67c153" stroke="#38712a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-64 44 L0 -52 L-14 44 Q-40 50 -64 44 Z" fill="#83d470"/>
+      <path d="M-22 44 L0 -30 L22 44 Q0 50 -22 44 Z" fill="#2c4a1e" stroke="#1d3314" stroke-width="4"/>
+      <line x1="0" y1="-52" x2="0" y2="-64" stroke="#1d3314" stroke-width="4"/>
+      <circle cx="0" cy="-66" r="4" fill="#f2b632" stroke="#9a6a12" stroke-width="2"/>
+      <path d="M-64 44 L-84 54 M64 44 L84 54" stroke="#e8dcc0" stroke-width="3"/>
+      <path d="M-88 52 l8 6 M80 52 l8 6" stroke="#1d3314" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Feu de camp -->
+  <g id="campfire" class="clickable" transform="translate(1700,600)">
+    <ellipse cx="0" cy="18" rx="70" ry="18" fill="#3f6d2a" opacity="0.3"/>
+    <ellipse id="fire-glow" cx="0" cy="-8" rx="90" ry="64" fill="url(#grad-glow)" opacity="0"/>
+    <ellipse cx="0" cy="10" rx="50" ry="15" fill="#7a6f5e"/>
+    <g fill="#b8b2a6" stroke="#6e675c" stroke-width="3.5">
+      <ellipse cx="-46" cy="4" rx="11" ry="8"/>
+      <ellipse cx="-30" cy="14" rx="10" ry="7"/>
+      <ellipse cx="-8" cy="18" rx="11" ry="7"/>
+      <ellipse cx="16" cy="17" rx="10" ry="7"/>
+      <ellipse cx="38" cy="10" rx="11" ry="8"/>
+      <ellipse cx="46" cy="-2" rx="9" ry="7"/>
+      <ellipse cx="-44" cy="-8" rx="9" ry="7"/>
+    </g>
+    <rect x="-34" y="-8" width="68" height="12" rx="6" fill="#8a5730" stroke="#4a3020" stroke-width="4" transform="rotate(16)"/>
+    <rect x="-34" y="-8" width="68" height="12" rx="6" fill="#6e4325" stroke="#4a3020" stroke-width="4" transform="rotate(-14)"/>
+    <g id="fire-flames" opacity="0">
+      <path class="fl-back" d="M-16 -6 Q-30 -32 -18 -54 Q-10 -68 -8 -48 Q-2 -62 0 -76 Q4 -60 8 -50 Q12 -66 20 -52 Q30 -30 14 -6 Z"
+            fill="url(#grad-flame)" stroke="#d9480f" stroke-width="3" stroke-linejoin="round"/>
+      <path class="fl-mid" d="M-9 -8 Q-18 -26 -9 -44 Q-4 -54 -1 -40 Q3 -52 6 -58 Q10 -42 12 -32 Q16 -22 8 -8 Z" fill="#ffd23e"/>
+      <path class="fl-core" d="M-4 -10 Q-8 -20 -2 -30 Q2 -36 4 -26 Q8 -18 4 -10 Z" fill="#fff3c4"/>
+    </g>
+    <g transform="translate(-95,50) rotate(-20)">
+      <rect x="-40" y="-11" width="80" height="22" rx="11" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="4"/>
+      <ellipse cx="-40" cy="0" rx="8" ry="11" fill="#c98f55" stroke="#4a3020" stroke-width="3.5"/>
+    </g>
+    <g transform="translate(95,55) rotate(18)">
+      <rect x="-40" y="-11" width="80" height="22" rx="11" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="4"/>
+      <ellipse cx="40" cy="0" rx="8" ry="11" fill="#c98f55" stroke="#4a3020" stroke-width="3.5"/>
+    </g>
+  </g>
+
+  <!-- Table de pique-nique -->
+  <g transform="translate(1500,780)">
+    <ellipse cx="0" cy="34" rx="70" ry="14" fill="#3f6d2a" opacity="0.3"/>
+    <rect x="-58" y="-14" width="116" height="30" rx="8" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="4.5"/>
+    <line x1="-58" y1="0" x2="58" y2="0" stroke="#6e4325" stroke-width="3"/>
+    <rect x="-70" y="22" width="52" height="12" rx="6" fill="#c98f55" stroke="#4a3020" stroke-width="4"/>
+    <rect x="18" y="22" width="52" height="12" rx="6" fill="#c98f55" stroke="#4a3020" stroke-width="4"/>
+    <circle cx="-20" cy="-4" r="8" fill="#e0483c" stroke="#a83228" stroke-width="3"/>
+    <rect x="8" y="-9" width="24" height="12" rx="3" fill="#f2e8d8" stroke="#c4a86a" stroke-width="3"/>
+  </g>
+
+  <!-- ================= PISCINE (haricot, rochers, cascades) ================= -->
+  <g id="pool-area">
+    <!-- plage de sable -->
+    <path d="M1975 800 Q1960 690 2065 655 Q2150 620 2250 650 Q2340 665 2350 760 Q2365 860 2300 920 Q2230 975 2130 965 Q2030 970 1990 900 Q1960 860 1975 800 Z"
+          fill="#ecd9a0" stroke="#d9b97e" stroke-width="7"/>
+    <!-- margelle blanche -->
+    <path d="M2052 718 Q2040 685 2078 674 Q2115 658 2152 670 Q2200 654 2238 680 Q2272 696 2264 738 Q2284 788 2252 830 Q2238 882 2186 888 Q2128 904 2088 876 Q2042 860 2050 808 Q2034 762 2052 718 Z"
+          fill="none" stroke="#f5f0e6" stroke-width="16"/>
+    <!-- eau -->
+    <path id="pool-water" d="M2052 718 Q2040 685 2078 674 Q2115 658 2152 670 Q2200 654 2238 680 Q2272 696 2264 738 Q2284 788 2252 830 Q2238 882 2186 888 Q2128 904 2088 876 Q2042 860 2050 808 Q2034 762 2052 718 Z"
+          fill="url(#grad-pool)" stroke="#5aa7c9" stroke-width="5"/>
+    <!-- remous -->
+    <g class="ripples" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.85">
+      <path d="M2080 750 q20 -8 40 0"/>
+      <path d="M2160 730 q18 -7 36 0"/>
+      <path d="M2110 840 q20 -8 40 0"/>
+      <path d="M2200 800 q16 -7 32 0"/>
+    </g>
+    <!-- rochers roses + cascades -->
+    <g class="falls">
+      <g fill="#c99aa4" stroke="#5a4048" stroke-width="4.5" stroke-linejoin="round">
+        <path d="M2072 700 L2058 668 L2082 640 L2114 650 L2120 682 L2100 700 Z"/>
+        <path d="M2120 682 L2130 640 L2168 626 L2196 648 L2192 684 L2160 696 Z"/>
+        <path d="M2192 684 L2208 646 L2246 640 L2270 668 L2258 700 L2224 702 Z"/>
+        <path d="M2036 720 L2028 690 L2058 676 L2076 700 L2062 724 Z"/>
+        <path d="M2258 700 L2276 676 L2306 682 L2310 712 L2288 726 Z"/>
+      </g>
+      <path d="M2090 648 q10 -12 26 -8 M2210 636 q12 -10 26 -4" stroke="#5aa844" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="cascade-bed" d="M2135 664 L2135 714" stroke="#d4f2f8" stroke-width="18" stroke-linecap="round"/>
+      <path class="streak" d="M2135 660 L2135 716" stroke="#fff" stroke-width="5" stroke-dasharray="8 20" fill="none"/>
+      <path class="cascade-bed" d="M2216 672 L2216 716" stroke="#d4f2f8" stroke-width="14" stroke-linecap="round"/>
+      <path class="streak" d="M2216 668 L2216 718" stroke="#fff" stroke-width="4" stroke-dasharray="7 18" fill="none"/>
+      <g class="foam" fill="#fff" opacity="0.9">
+        <circle cx="2126" cy="716" r="7"/><circle cx="2144" cy="720" r="6"/>
+        <circle cx="2208" cy="720" r="6"/><circle cx="2224" cy="716" r="5"/>
+      </g>
+    </g>
+    <!-- bouée -->
+    <g transform="translate(2100,832)">
+      <circle r="20" fill="#fff" stroke="#e0483c" stroke-width="6" stroke-dasharray="10 8"/>
+      <circle r="9" fill="#5fc0e8"/>
+    </g>
+    <!-- ballon de plage (poussable) -->
+    <g id="beachball">
+      <circle r="22" fill="#fff" stroke="#4a3020" stroke-width="4"/>
+      <path d="M0 -22 A22 22 0 0 1 19 11 L0 0 Z" fill="#e0483c"/>
+      <path d="M19 11 A22 22 0 0 1 -19 11 L0 0 Z" fill="#f2b632"/>
+      <path d="M-19 11 A22 22 0 0 1 0 -22 L0 0 Z" fill="#4d8fd1"/>
+      <circle r="22" fill="none" stroke="#4a3020" stroke-width="4"/>
+    </g>
+    <!-- parasol + serviette -->
+    <g transform="translate(2330,690)">
+      <ellipse cx="6" cy="52" rx="46" ry="12" fill="#3f6d2a" opacity="0.3"/>
+      <line x1="0" y1="-30" x2="8" y2="50" stroke="#8a5730" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-52 -18 Q-38 -52 0 -56 Q38 -52 52 -10 Q30 -22 12 -14 Q-6 -26 -24 -16 Q-40 -24 -52 -18 Z"
+            fill="#e0483c" stroke="#a83228" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-24 -16 Q-6 -26 12 -14 L0 -56 Q-20 -48 -24 -16 Z" fill="#f2e8d8"/>
+      <circle cx="0" cy="-56" r="5" fill="#a83228"/>
+    </g>
+    <g transform="translate(2340,850) rotate(12)">
+      <rect x="-34" y="-20" width="68" height="44" rx="7" fill="#67c153" stroke="#38712a" stroke-width="4"/>
+      <line x1="-34" y1="-8" x2="34" y2="-8" stroke="#f2e8d8" stroke-width="6"/>
+      <line x1="-34" y1="8" x2="34" y2="8" stroke="#f2e8d8" stroke-width="6"/>
+    </g>
+    <!-- transat -->
+    <g transform="translate(2350,770) rotate(-8)">
+      <ellipse cx="0" cy="26" rx="42" ry="9" fill="#3f6d2a" opacity="0.3"/>
+      <rect x="-38" y="-14" width="76" height="34" rx="9" fill="#f0862c" stroke="#a8480e" stroke-width="4"/>
+      <line x1="-38" y1="-3" x2="38" y2="-3" stroke="#f7a04c" stroke-width="5"/>
+      <line x1="-38" y1="8" x2="38" y2="8" stroke="#f7a04c" stroke-width="5"/>
+      <rect x="-46" y="-22" width="18" height="26" rx="6" fill="#f7d354" stroke="#c78d1e" stroke-width="3.5"/>
+      <line x1="-34" y1="20" x2="-34" y2="30" stroke="#8a5730" stroke-width="5" stroke-linecap="round"/>
+      <line x1="34" y1="20" x2="34" y2="30" stroke="#8a5730" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <!-- plongeoir -->
+    <g id="diving" class="clickable" transform="translate(2140,916)">
+      <ellipse cx="0" cy="18" rx="40" ry="9" fill="#3f6d2a" opacity="0.25"/>
+      <rect x="-10" y="0" width="20" height="14" rx="4" fill="#b8b2a6" stroke="#6e675c" stroke-width="3.5"/>
+      <rect x="-13" y="-46" width="26" height="52" rx="9" fill="#f5f0e6" stroke="#b8b2a6" stroke-width="4"/>
+      <line x1="-13" y1="-32" x2="13" y2="-32" stroke="#d6d2c6" stroke-width="3"/>
+      <line x1="-13" y1="-18" x2="13" y2="-18" stroke="#d6d2c6" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- ================= PUITS ================= -->
+  <g id="well" class="clickable" transform="translate(1250,700)">
+    <ellipse cx="0" cy="34" rx="58" ry="14" fill="#3f6d2a" opacity="0.3"/>
+    <path d="M-42 28 Q-46 -2 -38 -8 L38 -8 Q46 -2 42 28 Q0 40 -42 28 Z" fill="#b8b2a6" stroke="#6e675c" stroke-width="5"/>
+    <g stroke="#8f887c" stroke-width="3" fill="none">
+      <path d="M-40 8 L40 8"/>
+      <path d="M-20 -8 L-20 8 M20 -8 L20 8 M0 8 L0 28"/>
+    </g>
+    <ellipse cx="0" cy="-10" rx="42" ry="13" fill="#5c554a"/>
+    <ellipse cx="0" cy="-12" rx="34" ry="9" fill="#274058"/>
+    <rect x="-46" y="-64" width="9" height="60" rx="4" fill="#8a5730" stroke="#4a3020" stroke-width="3.5"/>
+    <rect x="37" y="-64" width="9" height="60" rx="4" fill="#8a5730" stroke="#4a3020" stroke-width="3.5"/>
+    <path d="M-54 -58 L0 -84 L54 -58 L54 -48 L0 -72 L-54 -48 Z" fill="#c46243" stroke="#4a3020" stroke-width="4.5" stroke-linejoin="round"/>
+    <line x1="-40" y1="-56" x2="40" y2="-56" stroke="#4a3020" stroke-width="4"/>
+    <line x1="0" y1="-56" x2="0" y2="-30" stroke="#e8dcc0" stroke-width="3"/>
+    <path d="M-9 -30 L9 -30 L7 -14 L-7 -14 Z" fill="#8a5730" stroke="#4a3020" stroke-width="3.5"/>
+  </g>
+
+  <!-- ================= CLOCHE ================= -->
+  <g id="bell" class="clickable" transform="translate(950,940)">
+    <ellipse cx="0" cy="42" rx="58" ry="12" fill="#3f6d2a" opacity="0.3"/>
+    <path d="M-46 40 L-30 -52 L-22 -52 L-38 40 Z" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="4.5"/>
+    <path d="M46 40 L30 -52 L22 -52 L38 40 Z" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="4.5"/>
+    <rect x="-38" y="-58" width="76" height="10" rx="5" fill="#8a5730" stroke="#4a3020" stroke-width="4"/>
+    <path d="M-48 -56 L0 -76 L48 -56 L48 -48 L0 -66 L-48 -48 Z" fill="#c46243" stroke="#4a3020" stroke-width="4" stroke-linejoin="round"/>
+    <g id="camp-bell">
+      <line x1="0" y1="-48" x2="0" y2="-40" stroke="#4a3020" stroke-width="4"/>
+      <path d="M-16 -8 Q-16 -40 0 -40 Q16 -40 16 -8 Q20 -4 20 -2 L-20 -2 Q-20 -4 -16 -8 Z"
+            fill="url(#grad-bell)" stroke="#9a6a12" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-10 -34 Q-13 -22 -12 -10" stroke="#fff3c4" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="0" cy="2" r="5" fill="#9a6a12"/>
+    </g>
+  </g>
+
+  <!-- ================= CRISTAL ================= -->
+  <g id="crystal" class="clickable" transform="translate(1230,1330)">
+    <ellipse cx="0" cy="30" rx="66" ry="16" fill="#3f6d2a" opacity="0.3"/>
+    <g fill="#b8b2a6" stroke="#6e675c" stroke-width="3.5">
+      <ellipse cx="-52" cy="18" rx="12" ry="8"/>
+      <ellipse cx="52" cy="18" rx="12" ry="8"/>
+      <ellipse cx="-32" cy="30" rx="10" ry="7"/>
+      <ellipse cx="32" cy="30" rx="10" ry="7"/>
+      <ellipse cx="0" cy="34" rx="11" ry="7"/>
+    </g>
+    <ellipse cx="0" cy="18" rx="34" ry="11" fill="#8f887c" stroke="#6e675c" stroke-width="4"/>
+    <g id="crystal-fx" opacity="0">
+      <ellipse cx="0" cy="-24" rx="78" ry="84" fill="url(#grad-crystal-glow)"/>
+      <g id="crystal-orbit">
+        <path d="M-54 -34 l4 9 9 2 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -2 Z" fill="#dff5ff"/>
+        <path d="M50 -6 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1 Z" fill="#aee9ff"/>
+        <circle cx="8" cy="-84" r="5" fill="#dff5ff"/>
+      </g>
+    </g>
+    <g id="crystal-gem">
+      <path d="M-2 -74 L24 -48 L15 8 L-15 6 L-26 -38 Z" fill="#5fc8ee" stroke="#2a7fae" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M-2 -74 L5 -40 L15 8 M-2 -74 L-9 -38 L-15 6 M-26 -38 L-9 -38 L5 -40 L24 -48"
+            stroke="#aee9ff" stroke-width="2.5" fill="none"/>
+      <path d="M-2 -74 L-26 -38 L-9 -38 Z" fill="#8fdcf7" opacity="0.85"/>
+    </g>
+  </g>
+
+  <!-- ================= COFFRE ================= -->
+  <g id="chest" class="clickable" transform="translate(1950,1420)">
+    <ellipse cx="0" cy="34" rx="60" ry="13" fill="#3f6d2a" opacity="0.3"/>
+    <g id="chest-glow" opacity="0"><ellipse cx="0" cy="-14" rx="72" ry="52" fill="url(#grad-glow)"/></g>
+    <g id="chest-rays" opacity="0" stroke="#ffe28a" stroke-width="5" stroke-linecap="round">
+      <path d="M-34 -34 L-48 -52"/><path d="M0 -40 L0 -62"/><path d="M34 -34 L48 -52"/>
+    </g>
+    <rect x="-46" y="-12" width="92" height="46" rx="9" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="5"/>
+    <line x1="-28" y1="-10" x2="-28" y2="32" stroke="#7a4c2e" stroke-width="3"/>
+    <line x1="28" y1="-10" x2="28" y2="32" stroke="#7a4c2e" stroke-width="3"/>
+    <rect x="-46" y="6" width="92" height="9" fill="#f2b632" stroke="#4a3020" stroke-width="3.5"/>
+    <g id="coins" opacity="0">
+      <path d="M-40 -12 Q0 -34 40 -12 L40 -6 Q0 -26 -40 -6 Z" fill="#3b2313"/>
+      <circle cx="-20" cy="-16" r="9" fill="#ffd23e" stroke="#c78d1e" stroke-width="3"/>
+      <circle cx="2" cy="-21" r="10" fill="#ffd23e" stroke="#c78d1e" stroke-width="3"/>
+      <circle cx="23" cy="-15" r="8" fill="#ffd23e" stroke="#c78d1e" stroke-width="3"/>
+      <path d="M-6 -34 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#fff3c4"/>
+    </g>
+    <g id="chest-lid">
+      <path d="M-46 -12 Q-46 -46 0 -46 Q46 -46 46 -12 Z" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="5"/>
+      <path d="M-46 -12 Q-46 -46 0 -46 L0 -40 Q-40 -40 -40 -12 Z" fill="#c98f55" opacity="0.7"/>
+      <rect x="-46" y="-20" width="92" height="8" fill="#f2b632" stroke="#4a3020" stroke-width="3.5"/>
+      <rect x="-10" y="-24" width="20" height="18" rx="4" fill="#f2b632" stroke="#4a3020" stroke-width="4"/>
+      <circle cx="0" cy="-15" r="3.5" fill="#4a3020"/>
+    </g>
+  </g>
+
+  <!-- ================= FEUX D'ARTIFICE ================= -->
+  <g id="fireworks" class="clickable" transform="translate(2120,1160)">
+    <ellipse cx="0" cy="30" rx="50" ry="11" fill="#3f6d2a" opacity="0.3"/>
+    <rect x="-40" y="2" width="80" height="30" rx="6" fill="url(#grad-wood)" stroke="#4a3020" stroke-width="4.5"/>
+    <line x1="-14" y1="4" x2="-14" y2="30" stroke="#7a4c2e" stroke-width="3"/>
+    <line x1="14" y1="4" x2="14" y2="30" stroke="#7a4c2e" stroke-width="3"/>
+    <g stroke="#4a3020" stroke-width="3.5">
+      <rect x="-30" y="-34" width="13" height="40" rx="5" fill="#e0483c" transform="rotate(-6 -24 -14)"/>
+      <rect x="-6" y="-44" width="14" height="50" rx="5" fill="#4d8fd1"/>
+      <rect x="18" y="-30" width="12" height="36" rx="5" fill="#67c153" transform="rotate(7 24 -12)"/>
+    </g>
+    <path d="M-26 -36 L-30 -46 M1 -46 L1 -56 M25 -32 L28 -42" stroke="#4a3020" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="-30" cy="-48" r="3" fill="#f7c31d"/>
+    <circle cx="1" cy="-58" r="3" fill="#f7c31d"/>
+    <circle cx="28" cy="-44" r="3" fill="#f7c31d"/>
+  </g>
+
+  <!-- ================= MÂTS À DRAPEAU ================= -->
+  <g class="flagpole clickable" data-cid="c1" transform="translate(1560,950)"></g>
+  <g class="flagpole clickable" data-cid="c2" transform="translate(2180,240)"></g>
+
+  <!-- ================= FORÊT ================= -->
+  <use href="#d-oak" x="120" y="140"/>
+  <use href="#d-pine" x="250" y="90"/>
+  <use href="#d-oak" x="640" y="150"/>
+  <use href="#d-pine" x="800" y="110"/>
+  <use href="#d-birch" x="960" y="150"/>
+  <use href="#d-oak" x="1450" y="130"/>
+  <use href="#d-pine" x="1600" y="170"/>
+  <use href="#d-birch" x="1750" y="120"/>
+  <use href="#d-pine" x="2250" y="180"/>
+  <use href="#d-oak" x="2330" y="400"/>
+  <use href="#d-pine" x="2300" y="720"/>
+  <use href="#d-oak" x="2330" y="950"/>
+  <use href="#d-pine" x="2300" y="1480"/>
+  <use href="#d-oak" x="2150" y="1540"/>
+  <use href="#d-pine" x="1880" y="1560"/>
+  <use href="#d-oak" x="1310" y="1565"/>
+  <use href="#d-birch" x="1180" y="1520"/>
+  <use href="#d-oak" x="440" y="180"/>
+  <use href="#d-pine" x="1080" y="120"/>
+  <use href="#d-bush" x="880" y="230"/>
+  <use href="#d-bush" x="1420" y="1240"/>
+  <use href="#d-bush" x="530" y="560"/>
+  <use href="#d-rock" x="1140" y="960"/>
+  <use href="#d-mushroom" x="565" y="920"/>
+  <use href="#d-tulip" x="900" y="590"/>
+  <use href="#d-tulip" x="925" y="600"/>
+  <use href="#d-flower" x="1360" y="740"/>
+  <use href="#d-flower" x="1390" y="755"/>
+  <use href="#d-pine" x="950" y="1530"/>
+  <use href="#d-oak" x="120" y="1520"/>
+  <use href="#d-pine" x="90" y="1050"/>
+  <use href="#d-oak" x="70" y="450"/>
+  <use href="#d-birch" x="150" y="560"/>
+  <use href="#d-oak" x="560" y="900"/>
+  <use href="#d-birch" x="640" y="820"/>
+  <!-- murs de forêt sur les bords -->
+  <use href="#d-oak" x="330" y="110"/>
+  <use href="#d-pine" x="560" y="90"/>
+  <use href="#d-oak" x="740" y="130"/>
+  <use href="#d-birch" x="1230" y="90"/>
+  <use href="#d-oak" x="1560" y="100"/>
+  <use href="#d-pine" x="1700" y="70"/>
+  <use href="#d-oak" x="1880" y="90"/>
+  <use href="#d-pine" x="40" y="230"/>
+  <use href="#d-oak" x="60" y="600"/>
+  <use href="#d-pine" x="45" y="820"/>
+  <use href="#d-oak" x="55" y="1250"/>
+  <use href="#d-pine" x="180" y="1420"/>
+  <use href="#d-oak" x="340" y="1540"/>
+  <use href="#d-pine" x="560" y="1560"/>
+  <use href="#d-oak" x="760" y="1540"/>
+  <use href="#d-birch" x="1020" y="1560"/>
+  <use href="#d-pine" x="1180" y="1580"/>
+  <use href="#d-oak" x="2020" y="1560"/>
+  <use href="#d-pine" x="2230" y="1560"/>
+  <use href="#d-oak" x="2360" y="1400"/>
+  <use href="#d-pine" x="2370" y="1100"/>
+  <use href="#d-oak" x="2360" y="820"/>
+  <use href="#d-pine" x="2350" y="650"/>
+  <use href="#d-birch" x="2300" y="80"/>
+  <use href="#d-oak" x="2140" y="60"/>
+  <use href="#d-bush" x="420" y="620"/>
+  <use href="#d-bush" x="1180" y="180"/>
+  <use href="#d-bush" x="1900" y="240"/>
+  <use href="#d-bush" x="150" y="1350"/>
+  <use href="#d-bush" x="1550" y="1180"/>
+  <use href="#d-bush" x="2350" y="1300"/>
+  <use href="#d-rock" x="880" y="860"/>
+  <use href="#d-rock" x="2280" y="590"/>
+  <use href="#d-stump" x="240" y="1430"/>
+  <use href="#d-stump" x="1780" y="180"/>
+  <use href="#d-stump" x="620" y="1000"/>
+  <use href="#d-mushroom" x="530" y="1075"/>
+  <use href="#d-mushroom" x="145" y="480"/>
+  <use href="#d-mushroom" x="1810" y="205"/>
+  <!-- lupins, cairns, coquillages -->
+  <use href="#d-lupin" x="200" y="1130"/>
+  <use href="#d-lupin" x="225" y="1145"/>
+  <use href="#d-lupin" x="860" y="1075"/>
+  <use href="#d-lupin" x="2280" y="700"/>
+  <use href="#d-lupin" x="1890" y="660"/>
+  <use href="#d-lupin" x="430" y="590"/>
+  <use href="#d-cairn" x="1520" y="1075"/>
+  <use href="#d-cairn" x="2350" y="1180"/>
+  <use href="#d-cairn" x="1055" y="240"/>
+  <use href="#d-shell" x="640" y="1195"/>
+  <use href="#d-shell" x="300" y="1420"/>
+  <use href="#d-shell" x="2005" y="940"/>
+  <!-- galets et coquillages sur le sable, touffes sur les îlots -->
+  <use href="#d-pebbles" x="640" y="330"/>
+  <use href="#d-tuft" x="1140" y="290"/>
+  <use href="#d-shell" x="900" y="380"/>
+  <use href="#d-pebbles" x="1030" y="530"/>
+  <use href="#d-pebbles" x="950" y="770"/>
+  <use href="#d-tuft" x="1040" y="1000"/>
+  <use href="#d-tick" x="1300" y="1290"/>
+  <use href="#d-shell" x="1710" y="1260"/>
+  <use href="#d-pebbles" x="1800" y="910"/>
+  <use href="#d-tuft" x="1620" y="680"/>
+  <use href="#d-shell" x="530" y="490"/>
+  <use href="#d-tuft" x="820" y="1080"/>
+  <use href="#d-pebbles" x="1450" y="230"/>
+  <use href="#d-shell" x="2050" y="1080"/>
+  <use href="#d-pebbles" x="1980" y="240"/>
+  <!-- chapeaux de fête sur la scène -->
+  <use href="#d-partyhat" x="1445" y="1108"/>
+  <use href="#d-partyhat" x="1575" y="1112" transform="rotate(14 1575 1112)"/>
+  <!-- banc à goûter près du terrain de foot -->
+  <g transform="translate(1860,1340)">
+    <ellipse cx="0" cy="16" rx="70" ry="10" fill="#3f6d2a" opacity="0.3"/>
+    <rect x="-64" y="-6" width="128" height="14" rx="7" fill="#3b3b3b" stroke="#1e1e1e" stroke-width="3.5"/>
+    <line x1="-48" y1="8" x2="-48" y2="16" stroke="#1e1e1e" stroke-width="5" stroke-linecap="round"/>
+    <line x1="48" y1="8" x2="48" y2="16" stroke="#1e1e1e" stroke-width="5" stroke-linecap="round"/>
+    <g stroke="#a8480e" stroke-width="3">
+      <circle cx="-20" cy="-8" r="7" fill="#f0862c"/>
+      <circle cx="-2" cy="-8" r="7" fill="#f0862c"/>
+      <circle cx="16" cy="-8" r="7" fill="#f0862c"/>
+    </g>
+    <path d="M-27 -8 L-13 -8 M-9 -8 L5 -8 M9 -8 L23 -8" stroke="#f7d354" stroke-width="2.5"/>
+    <rect x="34" y="-30" width="26" height="26" rx="6" fill="#f5f0e6" stroke="#e0483c" stroke-width="4"/>
+    <rect x="34" y="-16" width="26" height="5" fill="#e0483c"/>
+  </g>
+
+  <!-- Papillons ambiants -->
+  <g class="fly-orbit" style="--dur:26s" transform="translate(820,720)">
+    <g class="butterfly"><g class="wings">
+      <ellipse cx="-6" cy="-3" rx="7" ry="10" fill="#f0862c" stroke="#4a3020" stroke-width="2.5" transform="rotate(-24)"/>
+      <ellipse cx="6" cy="-3" rx="7" ry="10" fill="#f0862c" stroke="#4a3020" stroke-width="2.5" transform="rotate(24)"/>
+      <ellipse cx="0" cy="0" rx="2.5" ry="8" fill="#4a3020"/>
+    </g></g>
+  </g>
+  <g class="fly-orbit" style="--dur:38s" transform="translate(1600,1150)">
+    <g class="butterfly"><g class="wings">
+      <ellipse cx="-6" cy="-3" rx="7" ry="10" fill="#c85cd6" stroke="#4a3020" stroke-width="2.5" transform="rotate(-24)"/>
+      <ellipse cx="6" cy="-3" rx="7" ry="10" fill="#c85cd6" stroke="#4a3020" stroke-width="2.5" transform="rotate(24)"/>
+      <ellipse cx="0" cy="0" rx="2.5" ry="8" fill="#4a3020"/>
+    </g></g>
+  </g>
+
+  <!-- Effets (rempli par le JS) -->
+  <g id="fx-layer"></g>
+
+  <!-- Curseurs des joueurs (rempli par le JS) -->
+  <g id="cursor-layer"></g>
+</svg>
+
+<!-- Compteur de joueurs -->
+<div id="online">1 campeur</div>
+
+<!-- Aide -->
+<div id="hint">🧭 Approche ton curseur du bord (ou flèches / ZQSD) pour explorer — survole et clique le décor !</div>
+
+<!-- Bouton paramètres (engrenage) -->
+<button id="settings-btn" title="Paramètres" aria-label="Paramètres">
+  <svg viewBox="-64 -64 128 128" width="42" height="42">
+    <!-- Engrenage fidèle à l'image fournie : corps gris clair, contour crème, cerne sombre, relief 3D -->
+    <path id="gear-shadow" transform="translate(3.5,4.5)"/>
+    <path id="gear-main"/>
+    <circle cx="3.5" cy="4.5" r="27" fill="#55524a"/>
+    <circle r="27" fill="#c9c5bb" stroke="#3b3b3b" stroke-width="6"/>
+    <circle r="20" fill="#d6d2c8" stroke="#f2efe6" stroke-width="3"/>
+  </svg>
+</button>
+
+<!-- Panneau de la boutique -->
+<div id="shop-panel" class="hidden">
+  <h2>🛒 Boutique du camp</h2>
+  <label class="lbl">Chapeau</label>
+  <div class="shop-row" data-slot="hat">
+    <button class="shop-item" data-val="">✖</button>
+    <button class="shop-item" data-val="cap" title="Casquette">
+      <svg viewBox="-16 -16 32 26"><path d="M-11 4 Q-11 -10 0 -10 Q11 -10 11 4 Z" fill="#e0483c" stroke="#a83228" stroke-width="2.5"/><path d="M9 2 L20 6 L9 8 Z" fill="#a83228"/></svg>
+    </button>
+    <button class="shop-item" data-val="party" title="Chapeau de fête">
+      <svg viewBox="-14 -20 28 28"><path d="M-10 6 L0 -16 L10 6 Z" fill="#c85cd6" stroke="#9440a8" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6 -3 L7 -8 M-3 -10 L4 -12" stroke="#f7d354" stroke-width="2.5"/><circle cx="0" cy="-16" r="3.5" fill="#f7d354"/></svg>
+    </button>
+    <button class="shop-item" data-val="crown" title="Couronne">
+      <svg viewBox="-16 -14 32 24"><path d="M-12 8 L-12 -6 L-6 0 L0 -10 L6 0 L12 -6 L12 8 Z" fill="#f2b632" stroke="#c78d1e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="3" r="2.5" fill="#e0483c"/></svg>
+    </button>
+  </div>
+  <label class="lbl">Lunettes</label>
+  <div class="shop-row" data-slot="glasses">
+    <button class="shop-item" data-val="">✖</button>
+    <button class="shop-item" data-val="sun" title="Lunettes de soleil">
+      <svg viewBox="-18 -10 36 20"><circle cx="-8" cy="0" r="7" fill="#3b3b3b" stroke="#1e1e1e" stroke-width="2.5"/><circle cx="8" cy="0" r="7" fill="#3b3b3b" stroke="#1e1e1e" stroke-width="2.5"/><line x1="-1.5" y1="-1" x2="1.5" y2="-1" stroke="#1e1e1e" stroke-width="2.5"/></svg>
+    </button>
+    <button class="shop-item" data-val="star" title="Lunettes étoiles">
+      <svg viewBox="-18 -10 36 20"><path d="M-8 -7 l2.2 4.4 4.8 0.7 -3.5 3.4 0.8 4.8 -4.3 -2.3 -4.3 2.3 0.8 -4.8 -3.5 -3.4 4.8 -0.7 Z" fill="#f2b632" stroke="#c78d1e" stroke-width="2"/><path d="M8 -7 l2.2 4.4 4.8 0.7 -3.5 3.4 0.8 4.8 -4.3 -2.3 -4.3 2.3 0.8 -4.8 -3.5 -3.4 4.8 -0.7 Z" fill="#f2b632" stroke="#c78d1e" stroke-width="2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Panneau de paramètres -->
+<div id="settings-panel" class="hidden">
+  <h2>Paramètres</h2>
+  <label class="lbl">Couleur du curseur</label>
+  <div id="swatches"></div>
+  <div class="row">
+    <label class="lbl" for="custom-color">Personnalisée :</label>
+    <input type="color" id="custom-color" value="#ff5533">
+  </div>
+  <label class="lbl" for="pseudo">Pseudo</label>
+  <input type="text" id="pseudo" maxlength="16" placeholder="(optionnel)">
+</div>
+
+<script src="client.js"></script>
+</body>
+</html>
