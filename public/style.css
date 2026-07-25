@@ -188,8 +188,47 @@ html, body {
 .butterfly .wings { animation: flap 0.25s infinite alternate ease-in-out; transform-box: fill-box; transform-origin: center; }
 @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.45); } }
 
+/* Végétation vivante : oscillation douce (uniquement les use positionnés par x/y,
+   ceux avec transform= seraient déplacés par une animation CSS) */
+use[href="#d-oak"][x], use[href="#d-birch"][x] {
+  animation: sway 6s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+use[href="#d-pine"][x] {
+  animation: sway 7.5s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+use[href="#d-bush"][x] {
+  animation: sway 5s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+use[href="#d-flower"][x], use[href="#d-tulip"][x], use[href="#d-lupin"][x] {
+  animation: sway 3.4s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+svg use:nth-of-type(even) { animation-delay: -2.4s; }
+svg use:nth-of-type(3n) { animation-delay: -4.1s; }
+@keyframes sway {
+  from { transform: rotate(-0.7deg); }
+  to { transform: rotate(0.9deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  use[href], .cloud, .butterfly, .wings { animation: none !important; }
+}
+
 /* Curseurs */
 .cursor { pointer-events: none; }
+.cur-inner { transform-box: fill-box; transform-origin: 2px 2px; }
+.cursor.poke .cur-inner { animation: cur-pop 0.2s ease-out; }
+@keyframes cur-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.82); }
+  100% { transform: scale(1); }
+}
 .cursor text {
   font-family: 'Segoe UI', system-ui, sans-serif;
   font-size: 15px;

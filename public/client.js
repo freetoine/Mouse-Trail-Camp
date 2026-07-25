@@ -24,29 +24,48 @@
   localStorage.setItem('cp-owned', JSON.stringify(owned));
   const shellBalance = () => myShells.size - shellsSpent;
 
-  // ---------- Caméra (viewBox pilotée) ----------
-  const cam = { x: 0, y: 0 };
-  let vw = 1000, vh = 640;
+  // ---------- Caméra fluide (interpolation + zoom molette) ----------
+  const cam = { x: 0, y: 0 };          // position affichée (lissée)
+  const camT = { x: 0, y: 0 };         // position cible
+  let vw = 1000, vh = 640;             // zoom affiché (lissé)
+  let vwT = 1000;                      // zoom cible
 
-  function computeView() {
+  const viewH = (w) => (innerWidth ? w * innerHeight / innerWidth : w * 0.64);
+  function clampTarget() {
     if (!innerWidth || !innerHeight) return;
-    vw = Math.min(1000, WORLD.w);
-    vh = vw * innerHeight / innerWidth;
-    if (vh > WORLD.h) { vh = WORLD.h; vw = vh * innerWidth / innerHeight; }
-    clampCam();
-    applyView();
-  }
-  function clampCam() {
-    cam.x = Math.max(0, Math.min(WORLD.w - vw, cam.x));
-    cam.y = Math.max(0, Math.min(WORLD.h - vh, cam.y));
+    vwT = Math.max(720, Math.min(1500, vwT));
+    if (viewH(vwT) > WORLD.h) vwT = WORLD.h * innerWidth / innerHeight;
+    if (vwT > WORLD.w) vwT = WORLD.w;
+    camT.x = Math.max(0, Math.min(WORLD.w - vwT, camT.x));
+    camT.y = Math.max(0, Math.min(WORLD.h - viewH(vwT), camT.y));
   }
   function applyView() {
     svg.setAttribute('viewBox', `${cam.x.toFixed(1)} ${cam.y.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
   }
-  cam.x = (WORLD.w - vw) / 2;
-  cam.y = (WORLD.h - vh) / 2;
-  computeView();
-  window.addEventListener('resize', computeView);
+  function stepCamera() {
+    vw += (vwT - vw) * 0.14;
+    vh = viewH(vw);
+    cam.x += (camT.x - cam.x) * 0.16;
+    cam.y += (camT.y - cam.y) * 0.16;
+    applyView();
+  }
+  camT.x = cam.x = (WORLD.w - vw) / 2;
+  camT.y = cam.y = (WORLD.h - viewH(vw)) / 2;
+  vh = viewH(vw);
+  applyView();
+  window.addEventListener('resize', () => { clampTarget(); });
+
+  // Zoom léger à la molette, centré sur le curseur
+  window.addEventListener('wheel', (e) => {
+    if (e.target.closest && (e.target.closest('#settings-panel') || e.target.closest('#shop-panel'))) return;
+    e.preventDefault();
+    const w = toWorld(e.clientX, e.clientY);
+    vwT *= e.deltaY > 0 ? 1.13 : 0.885;
+    clampTarget();
+    camT.x = w.x - (e.clientX / innerWidth) * vwT;
+    camT.y = w.y - (e.clientY / innerHeight) * viewH(vwT);
+    clampTarget();
+  }, { passive: false });
 
   // ---------- Engrenage (fidèle à l'image : 10 dents arrondies) ----------
   (() => {
@@ -167,21 +186,34 @@
   function makeCursorEl(color, name, isMe) {
     const g = document.createElementNS(SVG_NS, 'g');
     g.setAttribute('class', 'cursor' + (isMe ? ' me' : ' remote'));
+    // ombre portee douce sous la fleche
+    const shadow = document.createElementNS(SVG_NS, 'ellipse');
+    shadow.setAttribute('cx', '10');
+    shadow.setAttribute('cy', '31');
+    shadow.setAttribute('rx', '10');
+    shadow.setAttribute('ry', '3.5');
+    shadow.setAttribute('fill', '#2f6b28');
+    shadow.setAttribute('opacity', '0.22');
+    // fleche + accessoires dans un groupe interne (pour le rebond au clic)
+    const inner = document.createElementNS(SVG_NS, 'g');
+    inner.setAttribute('class', 'cur-inner');
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', ARROW);
     path.setAttribute('fill', color);
     path.setAttribute('stroke', '#fff');
     path.setAttribute('stroke-width', '2.5');
     path.setAttribute('stroke-linejoin', 'round');
+    const acc = document.createElementNS(SVG_NS, 'g');
+    acc.setAttribute('class', 'acc');
+    inner.appendChild(path);
+    inner.appendChild(acc);
     const label = document.createElementNS(SVG_NS, 'text');
     label.setAttribute('x', '21');
     label.setAttribute('y', '38');
     label.setAttribute('fill', color);
     label.textContent = name || '';
-    const acc = document.createElementNS(SVG_NS, 'g');
-    acc.setAttribute('class', 'acc');
-    g.appendChild(path);
-    g.appendChild(acc);
+    g.appendChild(shadow);
+    g.appendChild(inner);
     g.appendChild(label);
     cursorLayer.appendChild(g);
     return g;
@@ -328,9 +360,8 @@
     if (keys.has('arrowup') || keys.has('z')) dy -= K;
     if (keys.has('arrowdown') || keys.has('s')) dy += K;
     if (dx || dy) {
-      cam.x += dx; cam.y += dy;
-      clampCam();
-      applyView();
+      camT.x += dx; camT.y += dy;
+      clampTarget();
       if (hintShown) { hintShown = false; hintEl.classList.add('fade'); }
     }
   }
@@ -824,6 +855,7 @@
   function tick() {
     const now = performance.now();
     panCamera();
+    stepCamera();
     if (ride.active) {
       // ton curseur est pris par le toboggan !
       const k = Math.min(1, (now - ride.t0) / ride.dur);
@@ -1061,6 +1093,8 @@
     if (musicOn) bgm.play().catch(() => {}); else bgm.pause();
   });
   window.addEventListener('pointerdown', tryPlayMusic);
+  // petit rebond du curseur au clic
+  window.addEventListener('pointerdown', () => retrigger(me.el, 'poke', 200));
 
   // ---------- Ambiance : fumee, feuilles, reflets ----------
   setInterval(() => {
